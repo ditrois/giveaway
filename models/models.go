@@ -2,16 +2,6 @@ package models
 
 import "time"
 
-type User struct {
-	ID            int64     `json:"id"`
-	Name          string    `json:"name"`
-	Email         string    `json:"email"`
-	Password      string    `json:"-"`
-	RememberToken *string   `json:"-"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
-}
-
 type Taxon struct {
 	ID   int64
 	Name string
@@ -38,6 +28,7 @@ type Giveaway struct {
 	EndsAt        string
 	AnnouncedAt   string
 	TimeZone      string
+	StartsUnix    *int64
 	DeadlineUnix  *int64
 	RulesURL      string
 	ResultsURL    string

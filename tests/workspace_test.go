@@ -12,46 +12,45 @@ import (
 	"github.com/ditrois/giveaway/actions"
 	"github.com/ditrois/giveaway/bootstrap"
 	"github.com/ditrois/giveaway/models"
+	"github.com/ditrois/giveaway/workspace"
 	"go.laravel.com/db"
-	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
 )
 
-func workspace(t *testing.T) *laraveltest.Client {
+const testPassword = "testing-only-password"
+
+func newWorkspace(t *testing.T) *laraveltest.Client {
 	t.Helper()
 	return laraveltest.New(t, bootstrap.Options(), laraveltest.Env(map[string]string{
 		"APP_ENV": "testing", "APP_DEBUG": "false", "SESSION_DRIVER": "database", "CACHE_STORE": "database",
 		"DATABASE_URL": "sqlite::memory:", "QUEUE_CONNECTION": "sync", "BCRYPT_ROUNDS": "4", "OTEL_SDK_DISABLED": "true",
+		workspace.PasswordKey: testPassword,
 	}), laraveltest.RefreshDatabase)
 }
 
 func login(t *testing.T, c *laraveltest.Client) {
 	t.Helper()
-	password := "testing-only-password"
-	digest, err := hash.Make(c.Context(), password)
-	if err != nil {
-		t.Fatal(err)
-	}
-	now := time.Now().UTC()
-	_, err = db.Exec(c.Context(), `INSERT INTO users (name,email,password,created_at,updated_at) VALUES (?,?,?,?,?)`, "Test Operator", "operator@example.test", digest, now, now)
-	if err != nil {
-		t.Fatal(err)
-	}
+	loginAs(t, c, "jyo", "Jyo")
+}
+
+func loginAs(t *testing.T, c *laraveltest.Client, member, name string) {
+	t.Helper()
 	res := c.Get("/login").AssertOK().AssertSee("Private workspace")
 	match := regexp.MustCompile(`name="_token" value="([^"]+)"`).FindStringSubmatch(res.Body)
 	if len(match) != 2 {
 		t.Fatal("login form has no CSRF token")
 	}
-	c.Post("/login", url.Values{"email": {"OPERATOR@example.test"}, "password": {password}, "_token": {match[1]}}).
-		AssertRedirect("/").AssertSee("Giveaway tracker")
+	c.Post("/login", url.Values{"member": {member}, "password": {testPassword}, "_token": {match[1]}}).
+		AssertRedirect("/tasks").AssertSee("My tasks").AssertSee(name + ", these giveaways")
 }
 
 func TestWorkspaceRequiresLogin(t *testing.T) {
-	c := workspace(t)
-	for _, path := range []string{"/", "/giveaways/new", "/giveaways/1", "/giveaways/1/edit", "/taxonomy"} {
+	c := newWorkspace(t)
+	for _, path := range []string{"/", "/tasks", "/giveaways/new", "/giveaways/1", "/giveaways/1/edit", "/taxonomy"} {
 		c.Get(path).AssertRedirect("/login")
 	}
-	c.Post("/giveaways", url.Values{"title": {"Guest draft"}}).AssertRedirect("/login")
+	c.Post("/giveaways", url.Values{"title": {"Guest draft"}}).AssertStatus(http.StatusUnauthorized)
+	c.Post("/tasks/1", url.Values{"state": {"done"}}).AssertStatus(http.StatusUnauthorized)
 	c.Get("/assets/app.css").AssertOK().AssertHeader("Content-Type", "text/css; charset=utf-8")
 	login(t, c)
 	c.Get("/").AssertOK().AssertHeader("Cache-Control", "private, no-store").AssertHeader("X-Robots-Tag", "noindex, nofollow")
@@ -62,7 +61,7 @@ func TestWorkspaceRequiresLogin(t *testing.T) {
 }
 
 func TestPaginationKeepsFiltersAndDeadlineOrder(t *testing.T) {
-	c := workspace(t)
+	c := newWorkspace(t)
 	c.TravelTo(time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC))
 	login(t, c)
 	for i := 0; i < actions.PageSize+1; i++ {
@@ -81,7 +80,7 @@ func TestPaginationKeepsFiltersAndDeadlineOrder(t *testing.T) {
 }
 
 func TestCreateFilterEditAndArchive(t *testing.T) {
-	c := workspace(t)
+	c := newWorkspace(t)
 	login(t, c)
 	c.Post("/taxonomy/categories", url.Values{"name": {"Books"}}).AssertRedirect("/taxonomy").AssertSee("Books")
 	c.Post("/taxonomy/labels", url.Values{"name": {"Local pickup"}}).AssertRedirect("/taxonomy").AssertSee("Local pickup")
@@ -132,7 +131,7 @@ func TestCreateFilterEditAndArchive(t *testing.T) {
 }
 
 func TestInvalidInputAndAtomicSave(t *testing.T) {
-	c := workspace(t)
+	c := newWorkspace(t)
 	login(t, c)
 	form := url.Values{"title": {"Test"}, "source_url": {"javascript:alert(1)"}, "platform": {"instagram"}, "status": {"open"},
 		"starts_at": {"2030-05-01T16:00"}, "ends_at": {"2030-04-01T16:00"}, "time_zone": {"Asia/Jakarta"}}
@@ -148,7 +147,7 @@ func TestInvalidInputAndAtomicSave(t *testing.T) {
 }
 
 func TestExampleSeedCanBeRepeated(t *testing.T) {
-	c := workspace(t)
+	c := newWorkspace(t)
 	c.Seed("instagram-sources").Seed("instagram-sources")
 	rows, err := db.Select[models.Giveaway](c.Context(), "SELECT * FROM giveaways ORDER BY id")
 	if err != nil {

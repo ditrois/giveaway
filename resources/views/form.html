@@ -27,7 +27,7 @@
     </div></fieldset>
     <fieldset class="panel"><legend>03 · Schedule and results</legend><div class="fields">
       <label>Starts at<input type="datetime-local" name="starts_at" value="{{.Input.StartsAt}}"></label>
-      <label>Entry deadline<input type="datetime-local" name="ends_at" value="{{.Input.EndsAt}}"></label>
+      <label>Entry deadline<input type="datetime-local" name="ends_at" aria-describedby="deadline-hint" value="{{.Input.EndsAt}}"><span class="hint" id="deadline-hint">Required for Open giveaways to appear on team checklists.</span></label>
       <label>Winner announcement<input type="datetime-local" name="announced_at" value="{{.Input.AnnouncedAt}}"></label>
       <label>Time zone<input name="time_zone" maxlength="64" list="time-zones" value="{{.Input.TimeZone}}" aria-describedby="tz-hint"><span class="hint" id="tz-hint">Applies to all dates above.</span></label>
       <datalist id="time-zones"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option><option value="UTC">UTC</option></datalist>

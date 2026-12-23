@@ -13,6 +13,7 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000002_create_sessions", Run: session.CreateTable},
 	{Name: "0001_01_01_000003_create_cache", Run: cache.CreateTables},
 	{Name: "0001_01_01_000004_create_catalogue", Run: catalogue},
+	{Name: "0001_01_01_000005_create_tasks", Run: tasks},
 }
 
 func users(ctx context.Context) error {

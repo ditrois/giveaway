@@ -3,9 +3,10 @@ package routes
 import (
 	"github.com/ditrois/giveaway/handlers/giveaways"
 	"github.com/ditrois/giveaway/handlers/sessions"
+	"github.com/ditrois/giveaway/handlers/tasks"
 	"github.com/ditrois/giveaway/handlers/taxonomy"
 	"github.com/ditrois/giveaway/resources"
-	"go.laravel.com/auth"
+	"github.com/ditrois/giveaway/workspace"
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
@@ -19,11 +20,13 @@ func Assets(route *routing.Router, _ *config.Config) {
 }
 
 func Web(route *routing.Router, _ *config.Config) {
-	guest := route.Middleware(auth.RedirectIfAuthenticated{})
+	guest := route.Middleware(web.MiddlewareFunc(workspace.GuestsOnly))
 	guest.Get("/login", sessions.Create).Name("login")
 	guest.Post("/login", sessions.Store).Middleware(middleware.ThrottlePerMinute(8).WithBucket("login"))
-	team := route.Middleware(auth.Authenticate{})
+	team := route.Middleware(web.MiddlewareFunc(workspace.RequireMember))
 	team.Get("/", giveaways.Index).Name("dashboard")
+	team.Get("/tasks", tasks.Index)
+	team.Post("/tasks/{giveaway}", tasks.Update)
 	team.Get("/giveaways/new", giveaways.Create)
 	team.Post("/giveaways", giveaways.Store)
 	team.Get("/giveaways/{giveaway}", giveaways.Show)

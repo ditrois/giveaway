@@ -1,0 +1,18 @@
+{{template "app-head" "My tasks"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <section class="hero">
+    <div><p class="eyebrow"><span class="accent-dot"></span> Personal checklist</p><h1>My tasks</h1><p>{{.Name}}, these giveaways are open for entries now. Enter on the original site, then mark the task done here.</p></div>
+    <a class="button secondary" href="/">Browse catalogue</a>
+  </section>
+  {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
+  <section aria-labelledby="pending-title">
+    <div class="results-heading"><h2 id="pending-title">To do <span class="task-count">{{len .Pending}}</span></h2></div>
+    {{if .Pending}}<div class="task-list">{{range .Pending}}{{template "task-card" .}}{{end}}</div>
+    {{else}}<div class="empty panel"><h3>No tasks to do</h3><p>{{if .Done}}You’ve checked off every open giveaway.{{else}}An open giveaway with a future deadline will appear here automatically once its entry window starts.{{end}}</p></div>{{end}}
+  </section>
+  {{if .Done}}<section aria-labelledby="done-title">
+    <div class="results-heading"><h2 id="done-title">Done <span class="task-count">{{len .Done}}</span></h2></div>
+    <div class="task-list">{{range .Done}}{{template "task-card" .}}{{end}}</div>
+  </section>{{end}}
+</main>{{template "app-foot"}}

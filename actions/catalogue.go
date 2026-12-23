@@ -127,6 +127,10 @@ func Validate(input Input) (models.Giveaway, []int64, []string) {
 			return t
 		}
 		start, end, announced := parse(g.StartsAt, "Start"), parse(g.EndsAt, "Deadline"), parse(g.AnnouncedAt, "Announcement")
+		if !start.IsZero() {
+			unix := start.Unix()
+			g.StartsUnix = &unix
+		}
 		if !end.IsZero() {
 			unix := end.Unix()
 			g.DeadlineUnix = &unix
@@ -287,11 +291,11 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		now := date.Now(ctx).UTC()
 		args := []any{g.Title, g.Organizer, g.SourceURL, g.Platform, g.Status, g.CategoryID, g.Summary, g.Prizes, g.PrizeValue, g.WinnerCount,
-			g.Eligibility, g.Region, g.EntrySteps, g.StartsAt, g.EndsAt, g.AnnouncedAt, g.TimeZone, g.DeadlineUnix, g.RulesURL, g.ResultsURL, g.WinnerDetails, g.Notes, now}
+			g.Eligibility, g.Region, g.EntrySteps, g.StartsAt, g.EndsAt, g.AnnouncedAt, g.TimeZone, g.StartsUnix, g.DeadlineUnix, g.RulesURL, g.ResultsURL, g.WinnerDetails, g.Notes, now}
 		if id == 0 {
 			result, err := db.Exec(ctx, `INSERT INTO giveaways (title,organizer,source_url,platform,status,category_id,summary,prizes,prize_value,winner_count,
-				eligibility,region,entry_steps,starts_at,ends_at,announced_at,time_zone,deadline_unix,rules_url,results_url,winner_details,notes,updated_at,created_at)
-				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
+				eligibility,region,entry_steps,starts_at,ends_at,announced_at,time_zone,starts_unix,deadline_unix,rules_url,results_url,winner_details,notes,updated_at,created_at)
+				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
 			if err != nil {
 				return err
 			}
@@ -301,7 +305,7 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 			}
 		} else {
 			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,
-				eligibility=?,region=?,entry_steps=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
+				eligibility=?,region=?,entry_steps=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
 				revision=revision+1 WHERE id=? AND revision=?`, append(args, id, g.Revision)...)
 			if err != nil {
 				return err

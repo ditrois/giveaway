@@ -13,11 +13,10 @@ cp .env.example .env
 mkdir -p storage
 go run . key:generate
 go run . migrate
-go run . user:create you@example.com
 go run . serve
 ```
 
-Open [http://127.0.0.1:8517](http://127.0.0.1:8517) and sign in with the account you created. The CLI prompts for a password; no accounts or default passwords are shipped. Every signed-in user is a trusted workspace editor. There is no public registration.
+Open [http://127.0.0.1:8517](http://127.0.0.1:8517), choose **Jyo**, **Devi**, **Prema**, or **Ersa**, and enter the value of `GIVEAWAY_SHARED_PASSWORD`. The example uses `password` for loopback development only. For existing setups, add the variable to `.env`, run `go run . migrate`, then restart and sign in again. Existing giveaway records are preserved. The old email-based login is retired.
 
 To add the four Instagram links supplied when the project was created, run:
 
@@ -34,9 +33,15 @@ The command is optional and safe to rerun. It creates source-only drafts; organi
 3. Add one category and up to 20 labels. Create or rename terms under **Categories & labels**. Search by title, source URL, organizer, summary, or prize, and combine filters for status, platform, category, and label.
 4. Update the status as the giveaway progresses. **Archived** hides the record from the default catalogue without deleting it; use the Archived filter to find it. A past deadline is flagged on an Open detail page, but the app does not change its status automatically.
 
+## Personal checklists
+
+Sign-in opens **My tasks**. Every member gets the same list of **Open** giveaways that have started (or have no start date) and have a known deadline that is still in the future. The list is sorted by deadline. Drafts, Upcoming giveaways, and giveaways without a deadline stay in the catalogue. Expired tasks drop off automatically, and their saved completion state is retained.
+
+Open the original source to enter manually, then choose **Mark done**. You can undo that with **Mark to do** while the giveaway is open. Checking off a task never changes another person's list or submits anything to the giveaway organizer.
+
 ## Operations
 
-Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and put the SQLite storage directory on a persistent volume. Back up SQLite with a consistent snapshot (e.g. the SQLite backup command) rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. No production deployment or schedules are configured.
+Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and set a unique shared password at least 16 bytes long (never `password`). Keep the workspace behind a private network or separate access controls: anyone with the shared password can select any name, so the name is for tracking and is not independent proof of identity. Every signed-in member can edit the shared catalogue. Put SQLite on a persistent volume and back it up with a consistent snapshot rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. No production deployment or schedules are configured.
 
 ## Verify
 

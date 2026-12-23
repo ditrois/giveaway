@@ -3,40 +3,39 @@ package sessions
 import (
 	"net/http"
 
-	"go.laravel.com/auth"
-	"go.laravel.com/validation"
-	"go.laravel.com/validation/rule"
+	"github.com/ditrois/giveaway/workspace"
+	laravel "go.laravel.com"
 	"go.laravel.com/web"
 )
 
 type Login struct {
-	Email    string `json:"email" transform:"lowercase"`
+	Member   string `json:"member"`
 	Password string `json:"password"`
 }
 
-func (f *Login) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(254)), rule.Field(&f.Password, rule.Required, rule.Max(72)))
+type Page struct {
+	Members  []workspace.Member
+	Selected string
+	Problem  string
 }
 
-func Create(*web.Request) *web.Response { return web.View("login", nil) }
+func Create(*web.Request) *web.Response { return web.View("login", Page{Members: workspace.Members()}) }
 
 func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[Login]()
+	form, err := r.Bind[Login]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	if len(form.Password) > 72 {
-		return web.Abort(http.StatusUnprocessableEntity)
+	member := workspace.Lookup(form.Member)
+	access := laravel.ServicesOf[*workspace.Access](r)
+	if member.ID == "" || !access.Matches(form.Password) {
+		return web.View("login", Page{Members: workspace.Members(), Selected: member.ID, Problem: "Choose your name and enter the shared password."}).WithStatus(http.StatusUnprocessableEntity)
 	}
-	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		return web.Fail(err)
-	}
-	return web.Redirect("/").WithStatus(http.StatusSeeOther)
+	workspace.SignIn(r, member)
+	return web.Redirect("/tasks").WithStatus(http.StatusSeeOther)
 }
 
 func Destroy(r *web.Request) *web.Response {
-	if err := auth.Logout(r); err != nil {
-		return web.Fail(err)
-	}
+	r.Session().Invalidate()
 	return web.Redirect("/login").WithStatus(http.StatusSeeOther)
 }

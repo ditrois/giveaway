@@ -1,0 +1,15 @@
+<article class="panel task">
+  <div class="task-info">
+    <div class="card-top"><span class="status {{if .CompletedAt}}open{{else}}upcoming{{end}}">{{if .CompletedAt}}Done{{else}}To do{{end}}</span><span class="meta">{{.PlatformName}}{{if .Organizer}} · {{.Organizer}}{{end}}</span></div>
+    <h3><a href="/giveaways/{{.ID}}">{{.Title}}</a></h3>
+    <p class="meta">Due {{.Deadline}} ({{.TimeZone}})</p>
+    {{if .EntrySteps}}<details><summary>Entry instructions</summary><p class="prose">{{.EntrySteps}}</p></details>{{end}}
+  </div>
+  <div class="task-actions">
+    <a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{.SourceURL}}">Open source ↗</a>
+    <form method="post" action="/tasks/{{.ID}}">{{csrfField}}
+      {{if .CompletedAt}}<button class="button secondary" type="submit" name="state" value="pending">Mark to do</button>
+      {{else}}<button class="button primary" type="submit" name="state" value="done">Mark done</button>{{end}}
+    </form>
+  </div>
+</article>
