@@ -6,3 +6,6 @@
 /storage/
 *.sqlite*
 .DS_Store
+
+__pycache__/
+*.pyc

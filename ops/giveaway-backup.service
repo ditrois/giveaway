@@ -1,0 +1,14 @@
+[Unit]
+Description=Giveaway verified encrypted SQLite offsite backup
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/giveaway-backup.py
+TimeoutStartSec=600
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/giveaway-production/backups /srv/giveaway-production/shared
+MemoryMax=384M

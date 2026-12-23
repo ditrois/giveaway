@@ -31,6 +31,7 @@ func Options() laravel.Options {
 			}
 		},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Global.Prepend(web.MiddlewareFunc(workspace.CoordinateWriters))
 			m.Global.Append(web.MiddlewareFunc(securityHeaders))
 			m.Web.Prepend(web.MiddlewareFunc(privateResponse))
 			m.Replace(middleware.TrimStrings{Except: []string{"password"}})
@@ -44,6 +45,7 @@ func privateResponse(r *web.Request, next web.Next) *web.Response {
 
 func securityHeaders(r *web.Request, next web.Next) *web.Response {
 	return next(r).
+		WithHeader("X-Giveaway-Release", workspace.BuildCommit).
 		WithHeader("Content-Language", "id").
 		WithHeader("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'").
 		WithHeader("Referrer-Policy", "no-referrer").
