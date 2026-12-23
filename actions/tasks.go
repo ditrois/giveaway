@@ -17,6 +17,7 @@ const activeWindow = `g.status='open' AND g.deadline_unix>? AND (g.starts_at='' 
 type Task struct {
 	ID                                                                  int64
 	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps string
+	TaskEffort                                                          string
 	CompletedAt                                                         *int64
 	Accounts                                                            []AccountTask `db:"-"`
 }
@@ -63,7 +64,7 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps, t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON a.platform=g.platform AND a.member=? AND a.archived_at IS NULL

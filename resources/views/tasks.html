@@ -8,12 +8,12 @@
   {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <section aria-labelledby="pending-title">
-    <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{len .Pending}}</span></h2></div>
-    {{if .Pending}}<div class="task-list">{{range .Pending}}{{template "task-card" .}}{{end}}</div>
+    <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{.PendingCount}}</span></h2></div>
+    {{if .Pending}}{{template "task-groups" .Pending}}
     {{else}}<div class="empty panel"><h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}Anda sudah menyelesaikan semua tugas yang aktif.{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p></div>{{end}}
   </section>
   {{if .Done}}<section aria-labelledby="done-title">
-    <div class="results-heading"><h2 id="done-title">Selesai <span class="task-count">{{len .Done}}</span></h2></div>
-    <div class="task-list">{{range .Done}}{{template "task-card" .}}{{end}}</div>
+    <div class="results-heading"><h2 id="done-title">Selesai <span class="task-count">{{.DoneCount}}</span></h2></div>
+    {{template "task-groups" .Done}}
   </section>{{end}}
 </main>{{template "app-foot"}}

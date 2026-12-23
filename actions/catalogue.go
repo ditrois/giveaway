@@ -42,6 +42,7 @@ type Input struct {
 	Eligibility   string   `json:"eligibility"`
 	Region        string   `json:"region"`
 	EntrySteps    string   `json:"entry_steps"`
+	TaskEffort    string   `json:"task_effort"`
 	StartsAt      string   `json:"starts_at"`
 	EndsAt        string   `json:"ends_at"`
 	AnnouncedAt   string   `json:"announced_at"`
@@ -81,7 +82,7 @@ func Validate(input Input) (models.Giveaway, []int64, []string) {
 		SourceURL: link(input.SourceURL, "Tautan sumber", true), Platform: input.Platform, Status: input.Status, Revision: input.Revision,
 		Summary: field(input.Summary, "Ringkasan", 4000, false), Prizes: field(input.Prizes, "Hadiah", 6000, false),
 		PrizeValue: field(input.PrizeValue, "Nilai hadiah", 100, false), Eligibility: field(input.Eligibility, "Syarat peserta", 6000, false),
-		Region: field(input.Region, "Wilayah", 160, false), EntrySteps: field(input.EntrySteps, "Cara ikut", 8000, false),
+		Region: field(input.Region, "Wilayah", 160, false), EntrySteps: field(input.EntrySteps, "Cara ikut", 8000, false), TaskEffort: input.TaskEffort,
 		RulesURL: link(input.RulesURL, "Tautan aturan", false), ResultsURL: link(input.ResultsURL, "Tautan hasil", false),
 		WinnerDetails: field(input.WinnerDetails, "Rincian pemenang", 4000, false), Notes: field(input.Notes, "Catatan internal", 8000, false),
 		StartsAt: input.StartsAt, EndsAt: input.EndsAt, AnnouncedAt: input.AnnouncedAt, TimeZone: strings.TrimSpace(input.TimeZone),
@@ -91,6 +92,9 @@ func Validate(input Input) (models.Giveaway, []int64, []string) {
 	}
 	if !HasOption(models.Statuses(), g.Status) {
 		problems = append(problems, "Pilih status.")
+	}
+	if !HasOption(models.TaskEfforts(), g.TaskEffort) {
+		problems = append(problems, "Pilih jenis tugas yang tersedia.")
 	}
 	if input.Category != "" {
 		id, err := strconv.ParseInt(input.Category, 10, 64)
@@ -291,11 +295,11 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		now := date.Now(ctx).UTC()
 		args := []any{g.Title, g.Organizer, g.SourceURL, g.Platform, g.Status, g.CategoryID, g.Summary, g.Prizes, g.PrizeValue, g.WinnerCount,
-			g.Eligibility, g.Region, g.EntrySteps, g.StartsAt, g.EndsAt, g.AnnouncedAt, g.TimeZone, g.StartsUnix, g.DeadlineUnix, g.RulesURL, g.ResultsURL, g.WinnerDetails, g.Notes, now}
+			g.Eligibility, g.Region, g.EntrySteps, g.TaskEffort, g.StartsAt, g.EndsAt, g.AnnouncedAt, g.TimeZone, g.StartsUnix, g.DeadlineUnix, g.RulesURL, g.ResultsURL, g.WinnerDetails, g.Notes, now}
 		if id == 0 {
 			result, err := db.Exec(ctx, `INSERT INTO giveaways (title,organizer,source_url,platform,status,category_id,summary,prizes,prize_value,winner_count,
-				eligibility,region,entry_steps,starts_at,ends_at,announced_at,time_zone,starts_unix,deadline_unix,rules_url,results_url,winner_details,notes,updated_at,created_at)
-				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
+				eligibility,region,entry_steps,task_effort,starts_at,ends_at,announced_at,time_zone,starts_unix,deadline_unix,rules_url,results_url,winner_details,notes,updated_at,created_at)
+				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
 			if err != nil {
 				return err
 			}
@@ -305,7 +309,7 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 			}
 		} else {
 			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,
-				eligibility=?,region=?,entry_steps=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
+				eligibility=?,region=?,entry_steps=?,task_effort=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
 				revision=revision+1 WHERE id=? AND revision=?`, append(args, id, g.Revision)...)
 			if err != nil {
 				return err

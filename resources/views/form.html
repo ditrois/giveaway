@@ -22,6 +22,7 @@
       <label>Jumlah pemenang<input name="winner_count" type="number" min="1" max="1000000" value="{{.Input.WinnerCount}}"></label>
       <label class="wide">Wilayah yang memenuhi syarat<input name="region" maxlength="160" value="{{.Input.Region}}" placeholder="Misalnya, khusus Indonesia"></label>
       <label class="wide">Syarat dan batasan peserta<textarea name="eligibility" rows="3" maxlength="6000">{{.Input.Eligibility}}</textarea></label>
+      <label class="wide">Jenis tugas<select name="task_effort" aria-describedby="effort-hint">{{range .TaskEfforts}}<option value="{{.Value}}" {{if eq .Value $.Input.TaskEffort}}selected{{end}}>{{.Name}}</option>{{end}}</select><span class="hint" id="effort-hint">Pilih langkah wajib yang paling membutuhkan usaha. Rincian syarat lain tetap dicatat di Cara ikut.</span></label>
       <label class="wide">Cara ikut<textarea name="entry_steps" rows="4" maxlength="8000" placeholder="Tulis langkah pendaftaran secara berurutan">{{.Input.EntrySteps}}</textarea></label>
       <label class="wide">Tautan aturan resmi<input type="url" name="rules_url" maxlength="2048" value="{{.Input.RulesURL}}"></label>
     </div></fieldset>

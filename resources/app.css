@@ -95,3 +95,4 @@ legend{padding:0 6px;color:var(--green);font-weight:760}
 .task-actions{max-width:min(390px,52%);justify-content:flex-end}.task-account-actions{display:grid;gap:6px;width:100%;min-width:0}.task-account-actions .button{width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .task-add-account{flex-basis:100%;text-align:right;font-size:.86rem;font-weight:670}
 @media(max-width:610px){.account-grid{grid-template-columns:minmax(0,1fr)}.task-actions{justify-content:flex-start;width:100%;max-width:100%}.task-add-account{text-align:left}}
+.task-groups{display:grid;gap:20px}.task-group>h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--green)}.task-info h4{font-size:1.16rem;line-height:1.15;letter-spacing:-.032em;margin:6px 0;overflow-wrap:anywhere}

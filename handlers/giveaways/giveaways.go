@@ -27,6 +27,7 @@ type FormPage struct {
 	actions.Taxonomy
 	Input               actions.Input
 	Statuses, Platforms []models.Option
+	TaskEfforts         []models.Option
 	Problems            []string
 	Chosen              map[int64]bool
 	CategoryID          int64
@@ -103,7 +104,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	f := actions.Input{Title: g.Title, Organizer: g.Organizer, SourceURL: g.SourceURL, Platform: g.Platform, Status: g.Status, Summary: g.Summary,
-		Prizes: g.Prizes, PrizeValue: g.PrizeValue, Eligibility: g.Eligibility, Region: g.Region, EntrySteps: g.EntrySteps, StartsAt: g.StartsAt, EndsAt: g.EndsAt,
+		Prizes: g.Prizes, PrizeValue: g.PrizeValue, Eligibility: g.Eligibility, Region: g.Region, EntrySteps: g.EntrySteps, TaskEffort: g.TaskEffort, StartsAt: g.StartsAt, EndsAt: g.EndsAt,
 		AnnouncedAt: g.AnnouncedAt, TimeZone: g.TimeZone, RulesURL: g.RulesURL, ResultsURL: g.ResultsURL, WinnerDetails: g.WinnerDetails, Notes: g.Notes, Revision: g.Revision}
 	if g.CategoryID != nil {
 		f.Category = strconv.FormatInt(*g.CategoryID, 10)
@@ -166,7 +167,7 @@ func form(r *web.Request, id int64, input actions.Input, problems []string, stat
 		}
 	}
 	category, _ := strconv.ParseInt(input.Category, 10, 64)
-	return web.View("form", FormPage{Taxonomy: taxa, Input: input, Statuses: models.Statuses(), Platforms: models.Platforms(), Problems: problems, Chosen: chosen, CategoryID: category, ID: id}).WithStatus(status)
+	return web.View("form", FormPage{Taxonomy: taxa, Input: input, Statuses: models.Statuses(), Platforms: models.Platforms(), TaskEfforts: models.TaskEfforts(), Problems: problems, Chosen: chosen, CategoryID: category, ID: id}).WithStatus(status)
 }
 
 func pageURL(f actions.Filters, page int) string {

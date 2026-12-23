@@ -1,0 +1,4 @@
+<div class="task-groups">{{range .}}<section class="task-group" aria-label="{{.Name}}">
+  <h3>{{.Name}} <span class="task-count">{{len .Tasks}}</span></h3>
+  <div class="task-list">{{range .Tasks}}{{template "task-card" .}}{{end}}</div>
+</section>{{end}}</div>

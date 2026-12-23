@@ -5,14 +5,20 @@ import (
 	"net/http"
 
 	"github.com/ditrois/giveaway/actions"
+	"github.com/ditrois/giveaway/models"
 	"github.com/ditrois/giveaway/workspace"
 	"go.laravel.com/web"
 )
 
 type Page struct {
-	Name          string
-	Pending, Done []actions.Task
-	Problem       string
+	Name, Problem           string
+	Pending, Done           []Group
+	PendingCount, DoneCount int
+}
+
+type Group struct {
+	Name  string
+	Tasks []actions.Task
 }
 
 func Index(r *web.Request) *web.Response { return render(r, "", http.StatusOK) }
@@ -49,11 +55,22 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		return web.Fail(err)
 	}
 	p := Page{Name: member.Name, Problem: problem}
+	pending, done := make(map[string][]actions.Task), make(map[string][]actions.Task)
 	for _, task := range list {
 		if task.Done() {
-			p.Done = append(p.Done, task)
+			done[task.TaskEffort] = append(done[task.TaskEffort], task)
+			p.DoneCount++
 		} else {
-			p.Pending = append(p.Pending, task)
+			pending[task.TaskEffort] = append(pending[task.TaskEffort], task)
+			p.PendingCount++
+		}
+	}
+	for _, effort := range models.TaskEfforts() {
+		if list := pending[effort.Value]; len(list) > 0 {
+			p.Pending = append(p.Pending, Group{Name: effort.Name, Tasks: list})
+		}
+		if list := done[effort.Value]; len(list) > 0 {
+			p.Done = append(p.Done, Group{Name: effort.Name, Tasks: list})
 		}
 	}
 	return web.View("tasks", p).WithStatus(status)

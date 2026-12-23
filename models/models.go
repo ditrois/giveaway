@@ -27,6 +27,7 @@ type Giveaway struct {
 	Eligibility   string
 	Region        string
 	EntrySteps    string
+	TaskEffort    string
 	StartsAt      string
 	EndsAt        string
 	AnnouncedAt   string
@@ -49,6 +50,25 @@ func Statuses() []Option {
 
 func Platforms() []Option {
 	return []Option{{"instagram", "Instagram"}, {"tiktok", "TikTok"}, {"facebook", "Facebook"}, {"youtube", "YouTube"}, {"x", "X"}, {"website", "Situs web"}, {"other", "Lainnya"}}
+}
+
+func TaskEfforts() []Option {
+	return []Option{
+		{"basic", "Follow, like & komen"},
+		{"form", "Perlu isi formulir"},
+		{"story", "Perlu unggah Story"},
+		{"video", "Perlu buat video"},
+		{"", "Belum dikelompokkan"},
+	}
+}
+
+func (g Giveaway) TaskEffortName() string {
+	for _, option := range TaskEfforts() {
+		if option.Value == g.TaskEffort {
+			return option.Name
+		}
+	}
+	return "Belum dikelompokkan"
 }
 
 func (g Giveaway) StatusName() string {
