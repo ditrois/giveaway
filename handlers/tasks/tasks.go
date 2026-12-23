@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/ditrois/giveaway/actions"
@@ -14,12 +15,26 @@ type Page struct {
 	Name, Problem           string
 	Pending, Done           []Group
 	PendingCount, DoneCount int
+	Tabs                    []Tab
+	Filtered                bool
 }
 
 type Group struct {
 	Name  string
-	Tasks []actions.Task
+	Tasks []TaskCard
 }
+
+type TaskCard struct {
+	actions.Task
+	Action string
+}
+
+type Tab struct {
+	Name, URL string
+	Selected  bool
+}
+
+const ungroupedFilter = "ungrouped"
 
 func Index(r *web.Request) *web.Response { return render(r, "", http.StatusOK) }
 
@@ -45,7 +60,7 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect("/tasks").WithStatus(http.StatusSeeOther)
+	return web.Redirect(filterURL(effortFilter(r))).WithStatus(http.StatusSeeOther)
 }
 
 func render(r *web.Request, problem string, status int) *web.Response {
@@ -54,18 +69,26 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	p := Page{Name: member.Name, Problem: problem}
-	pending, done := make(map[string][]actions.Task), make(map[string][]actions.Task)
+	filter := effortFilter(r)
+	p := Page{Name: member.Name, Problem: problem, Filtered: filter != "",
+		Tabs: []Tab{{Name: "Semua", URL: "/tasks", Selected: filter == ""}}}
+	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
 	for _, task := range list {
+		if filter != "" && filter != filterKey(task.TaskEffort) {
+			continue
+		}
+		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filterQuery(filter))}
 		if task.Done() {
-			done[task.TaskEffort] = append(done[task.TaskEffort], task)
+			done[task.TaskEffort] = append(done[task.TaskEffort], card)
 			p.DoneCount++
 		} else {
-			pending[task.TaskEffort] = append(pending[task.TaskEffort], task)
+			pending[task.TaskEffort] = append(pending[task.TaskEffort], card)
 			p.PendingCount++
 		}
 	}
 	for _, effort := range models.TaskEfforts() {
+		key := filterKey(effort.Value)
+		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: filterURL(key), Selected: key == filter})
 		if list := pending[effort.Value]; len(list) > 0 {
 			p.Pending = append(p.Pending, Group{Name: effort.Name, Tasks: list})
 		}
@@ -74,4 +97,30 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		}
 	}
 	return web.View("tasks", p).WithStatus(status)
+}
+
+func effortFilter(r *web.Request) string {
+	filter := r.URL.Query().Get("effort")
+	if filter == ungroupedFilter || actions.HasOption(models.TaskEfforts(), filter) {
+		return filter
+	}
+	return ""
+}
+
+func filterKey(effort string) string {
+	if effort == "" {
+		return ungroupedFilter
+	}
+	return effort
+}
+
+func filterURL(filter string) string {
+	return "/tasks" + filterQuery(filter)
+}
+
+func filterQuery(filter string) string {
+	if filter == "" {
+		return ""
+	}
+	return "?effort=" + filter
 }

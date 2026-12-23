@@ -96,3 +96,8 @@ legend{padding:0 6px;color:var(--green);font-weight:760}
 .task-add-account{flex-basis:100%;text-align:right;font-size:.86rem;font-weight:670}
 @media(max-width:610px){.account-grid{grid-template-columns:minmax(0,1fr)}.task-actions{justify-content:flex-start;width:100%;max-width:100%}.task-add-account{text-align:left}}
 .task-groups{display:grid;gap:20px}.task-group>h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--green)}.task-info h4{font-size:1.16rem;line-height:1.15;letter-spacing:-.032em;margin:6px 0;overflow-wrap:anywhere}
+.task-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin-bottom:13px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.task-tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:7px 11px;border-radius:8px;color:var(--green);text-decoration:none;font-size:.88rem;font-weight:670;line-height:1.2}
+.task-tabs a:hover{background:#eef3e9;text-decoration:underline}
+.task-tabs a[aria-current="page"]{background:var(--green);color:white}
+@media(max-width:610px){.task-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-tabs a{text-align:center}}

@@ -10,13 +10,13 @@
     <a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{.SourceURL}}">Buka sumber ↗</a>
     {{if .Accounts}}
     <div class="task-account-actions" role="group" aria-label="Penyelesaian per akun">
-      {{range .Accounts}}<form method="post" action="/tasks/{{$.ID}}">{{csrfField}}<input type="hidden" name="account_id" value="{{.ID}}">
+      {{range .Accounts}}<form method="post" action="{{$.Action}}">{{csrfField}}<input type="hidden" name="account_id" value="{{.ID}}">
         {{if .CompletedAt}}<button class="button secondary" type="submit" name="state" value="pending">Batalkan selesai untuk akun {{$.AccountPlatformName}} @{{.Handle}}</button>
         {{else}}<button class="button primary" type="submit" name="state" value="done">Tandai selesai untuk akun {{$.AccountPlatformName}} @{{.Handle}}</button>{{end}}
       </form>{{end}}
     </div>
     {{else}}
-    <form method="post" action="/tasks/{{.ID}}">{{csrfField}}
+    <form method="post" action="{{.Action}}">{{csrfField}}
       {{if .CompletedAt}}<button class="button secondary" type="submit" name="state" value="pending">Batalkan selesai</button>
       {{else}}<button class="button primary" type="submit" name="state" value="done">Tandai selesai</button>{{end}}
     </form>

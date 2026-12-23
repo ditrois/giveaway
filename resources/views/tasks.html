@@ -5,12 +5,18 @@
     <div><p class="eyebrow"><span class="accent-dot"></span> Daftar tugas pribadi</p><h1>Tugas saya</h1><p>{{.Name}}, program berikut sedang menerima peserta. Ikuti petunjuk di sumber asli, lalu tandai tugas selesai di sini.</p></div>
     <a class="button secondary" href="/settings/accounts">Kelola akun</a>
   </section>
+  <nav class="task-tabs" aria-label="Saring berdasarkan jenis tugas">
+    {{range .Tabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}}</a>{{end}}
+  </nav>
   {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <section aria-labelledby="pending-title">
     <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{.PendingCount}}</span></h2></div>
     {{if .Pending}}{{template "task-groups" .Pending}}
-    {{else}}<div class="empty panel"><h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}Anda sudah menyelesaikan semua tugas yang aktif.{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p></div>{{end}}
+    {{else}}<div class="empty panel">
+      {{if and .Filtered (not .Done)}}<h3>Tidak ada tugas untuk jenis ini</h3><p>Pilih tab lain atau <a href="/tasks">lihat semua tugas</a>.</p>
+      {{else}}<h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}{{if .Filtered}}Semua tugas aktif untuk jenis ini sudah selesai.{{else}}Anda sudah menyelesaikan semua tugas yang aktif.{{end}}{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p>{{end}}
+    </div>{{end}}
   </section>
   {{if .Done}}<section aria-labelledby="done-title">
     <div class="results-heading"><h2 id="done-title">Selesai <span class="task-count">{{.DoneCount}}</span></h2></div>
