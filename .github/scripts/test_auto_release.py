@@ -169,3 +169,21 @@ class ClientTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SubmissionTest(unittest.TestCase):
+    def test_failed_inflight_and_unknown_guard_receipts_never_upload(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            package=Path(directory)/'release.tgz';package.write_bytes(b'reviewed fixture')
+            import hashlib
+            digest=hashlib.sha256(package.read_bytes()).hexdigest()
+            for values in ({'stage':'failed','ok':False},{'stage':'queued','ok':False},
+                           {'stage':'unknown','ok':False,'receiver_guard':None}):
+                class Receiver:
+                    writes=0
+                    def request(self,action,candidate,**kwargs):
+                        if action=='deploy':self.writes+=1;raise AssertionError('unsafe upload')
+                        return {'commit':COMMIT,'receiver_guard':client.release.RECEIVER_GUARD,**values}
+                receiver=Receiver()
+                with self.assertRaises(ValueError):client.release.submit_release(COMMIT,package,digest,receiver,lambda:None)
+                self.assertEqual(receiver.writes,0)

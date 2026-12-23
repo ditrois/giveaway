@@ -79,3 +79,17 @@ class DeploymentTests(unittest.TestCase):
                 class Broken(Store):
                     def get_object(self,**kwargs):return {'Body':io.BytesIO(b'corrupt')}
                 with self.assertRaises(RuntimeError):backup.verify_round_trip(snapshot,encrypted,key,name,Broken())
+
+class LockTests(unittest.TestCase):
+    def test_receiver_holds_same_inode_exclusively_until_guard_exits(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as folder:
+            base=Path(folder).resolve();(base/'shared').mkdir();path=base/'shared/publication.lock';path.touch(mode=0o600)
+            owner=types.SimpleNamespace(pw_uid=os.geteuid(),pw_gid=os.getegid())
+            with patch.object(receiver,'BASE',base),patch.object(receiver,'validate_publication_service'),patch.object(receiver.pwd,'getpwnam',return_value=owner):
+                with receiver.publication_guard():
+                    with path.open('rb') as second:
+                        with self.assertRaises(BlockingIOError):fcntl.flock(second,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                with path.open('rb') as second:fcntl.flock(second,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                path.chmod(0o666)
+                with self.assertRaises(receiver.PublicationCoordinationError):receiver.open_publication_lock()
