@@ -70,7 +70,7 @@ func TestTasksMatchPlatformAndTrackEachAccount(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return fmt.Sprintf("/tasks/%d", id)
+		return fmt.Sprintf("/tasks/%d?effort=all", id)
 	}
 	ig := makeTask("Program Instagram", "instagram", 1)
 	tiktok := makeTask("Program TikTok", "tiktok", 2)
@@ -79,31 +79,31 @@ func TestTasksMatchPlatformAndTrackEachAccount(t *testing.T) {
 		return url.Values{"state": {state}, "account_id": {strconv.FormatInt(id, 10)}}
 	}
 	loginAs(t, c, "ersa", "Ersa")
-	c.Get("/tasks").AssertOK().AssertSee("Tandai selesai untuk akun IG @ersa</button>").AssertSee("Tandai selesai untuk akun IG @ersa2").
+	c.Get("/tasks?effort=all").AssertOK().AssertSee("Tandai selesai untuk akun IG @ersa</button>").AssertSee("Tandai selesai untuk akun IG @ersa2").
 		AssertSee("Tandai selesai untuk akun TikTok @ersa_tt").AssertDontSee("@jyo_ig").AssertSeeHTML(`value="done">Tandai selesai</button>`)
 	for _, bad := range []int64{0, accountID("jyo_ig"), accountID("ersa_tt")} {
 		c.Post(ig, set(bad, "done")).AssertStatus(http.StatusConflict)
 	}
 	c.Post(tiktok, set(accountID("ersa"), "done")).AssertStatus(http.StatusConflict)
-	c.Post(ig, set(accountID("ersa"), "done")).AssertRedirect("/tasks").AssertSee("1 dari 2 akun selesai").
+	c.Post(ig, set(accountID("ersa"), "done")).AssertRedirect("/tasks?effort=all").AssertSee("1 dari 2 akun selesai").
 		AssertSee("Batalkan selesai untuk akun IG @ersa</button>").AssertSee("Tandai selesai untuk akun IG @ersa2")
-	c.Post(ig, set(accountID("ersa"), "done")).AssertRedirect("/tasks").AssertSee("1 dari 2 akun selesai")
-	c.Post(ig, set(accountID("ersa2"), "done")).AssertRedirect("/tasks").AssertSee("2 dari 2 akun selesai").
+	c.Post(ig, set(accountID("ersa"), "done")).AssertRedirect("/tasks?effort=all").AssertSee("1 dari 2 akun selesai")
+	c.Post(ig, set(accountID("ersa2"), "done")).AssertRedirect("/tasks?effort=all").AssertSee("2 dari 2 akun selesai").
 		AssertSeeInOrder("Program TikTok", "Program situs web", "Program Instagram")
-	c.Post(ig, set(accountID("ersa2"), "pending")).AssertRedirect("/tasks").AssertSee("1 dari 2 akun selesai").
+	c.Post(ig, set(accountID("ersa2"), "pending")).AssertRedirect("/tasks?effort=all").AssertSee("1 dari 2 akun selesai").
 		AssertSeeInOrder("Program Instagram", "Program TikTok")
 	firstID := accountID("ersa")
 	accountPath := fmt.Sprintf("%s/%d", settings, firstID)
 	c.Post(accountPath, url.Values{"action": {"rename"}, "handle": {"ersa_baru"}}).AssertRedirect(settings)
-	c.Get("/tasks").AssertSee("Batalkan selesai untuk akun IG @ersa_baru")
+	c.Get("/tasks?effort=all").AssertSee("Batalkan selesai untuk akun IG @ersa_baru")
 	c.Post(accountPath, url.Values{"action": {"archive"}}).AssertRedirect(settings).AssertSee("Akun diarsipkan")
-	c.Get("/tasks").AssertDontSee("@ersa_baru").AssertSee("0 dari 1 akun selesai")
+	c.Get("/tasks?effort=all").AssertDontSee("@ersa_baru").AssertSee("0 dari 1 akun selesai")
 	c.Post(ig, set(firstID, "pending")).AssertStatus(http.StatusConflict)
 	c.Post(accountPath, url.Values{"action": {"restore"}}).AssertRedirect(settings)
-	c.Get("/tasks").AssertSee("Batalkan selesai untuk akun IG @ersa_baru")
+	c.Get("/tasks?effort=all").AssertSee("Batalkan selesai untuk akun IG @ersa_baru")
 	c.Post("/logout", nil).AssertRedirect("/login")
 	loginAs(t, c, "jyo", "Jyo")
-	c.Get("/tasks").AssertSee("Tandai selesai untuk akun IG @jyo_ig").AssertSee("Tambahkan akun TikTok").AssertDontSee("@ersa")
+	c.Get("/tasks?effort=all").AssertSee("Tandai selesai untuk akun IG @jyo_ig").AssertSee("Tambahkan akun TikTok").AssertDontSee("@ersa")
 	c.Post("/logout", nil).AssertRedirect("/login")
 	c.TravelTo(now.AddDate(0, 0, 1))
 	loginAs(t, c, "jyo", "Jyo")

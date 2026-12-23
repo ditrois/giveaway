@@ -62,29 +62,29 @@ func TestPersonalTasksOnlyShowOpenGiveawaysWithinTime(t *testing.T) {
 			soon = id
 		}
 	}
-	res := c.Get("/tasks").AssertOK().AssertSeeInOrder("Available soonest", "Available later today").AssertSee("17:00").AssertSee("Buka sumber").AssertSee("Cara ikut")
+	res := c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Available soonest", "Available later today").AssertSee("17:00").AssertSee("Buka sumber").AssertSee("Cara ikut")
 	for _, title := range []string{"Not started yet", "At cutoff", "Already expired", "Missing deadline", "Unverified draft", "Upcoming entry", "Closed entry", "Archived entry"} {
 		res.AssertDontSee(title)
 	}
-	soonPath := fmt.Sprintf("/tasks/%d", soon)
+	soonPath := fmt.Sprintf("/tasks/%d?effort=all", soon)
 	c.Post(soonPath, url.Values{"state": {"invalid"}}).AssertBadRequest()
-	c.Post(soonPath, url.Values{"state": {"done"}, "member": {"devi"}}).AssertRedirect("/tasks").AssertSee("Batalkan selesai")
-	c.Post(soonPath, url.Values{"state": {"done"}}).AssertRedirect("/tasks").AssertSee("Batalkan selesai")
+	c.Post(soonPath, url.Values{"state": {"done"}, "member": {"devi"}}).AssertRedirect("/tasks?effort=all").AssertSee("Batalkan selesai")
+	c.Post(soonPath, url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=all").AssertSee("Batalkan selesai")
 	count, err := db.SelectOne[int](c.Context(), `SELECT count(*) FROM giveaway_tasks WHERE giveaway_id=? AND member='jyo' AND completed_at IS NOT NULL`, soon)
 	if err != nil || count != 1 {
 		t.Fatalf("Jyo's task not marked done exactly once: count=%d, err=%v", count, err)
 	}
 	c.Post("/logout", nil).AssertRedirect("/login")
 	loginAs(t, c, "devi", "Devi")
-	c.Get("/tasks").AssertSee("Available soonest").AssertDontSee("Batalkan selesai")
-	c.Post(fmt.Sprintf("/tasks/%d", later), url.Values{"state": {"done"}}).AssertRedirect("/tasks").AssertSee("Batalkan selesai")
+	c.Get("/tasks?effort=all").AssertSee("Available soonest").AssertDontSee("Batalkan selesai")
+	c.Post(fmt.Sprintf("/tasks/%d?effort=all", later), url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=all").AssertSee("Batalkan selesai")
 	c.Post("/logout", nil).AssertRedirect("/login")
 	loginAs(t, c, "jyo", "Jyo")
-	c.Get("/tasks").AssertSeeInOrder("Available later today", "Available soonest").AssertSee("Batalkan selesai")
-	c.Post(soonPath, url.Values{"state": {"pending"}}).AssertRedirect("/tasks").AssertDontSee("Batalkan selesai")
-	c.Post(soonPath, url.Values{"state": {"done"}}).AssertRedirect("/tasks").AssertSee("Batalkan selesai")
+	c.Get("/tasks?effort=all").AssertSeeInOrder("Available later today", "Available soonest").AssertSee("Batalkan selesai")
+	c.Post(soonPath, url.Values{"state": {"pending"}}).AssertRedirect("/tasks?effort=all").AssertDontSee("Batalkan selesai")
+	c.Post(soonPath, url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=all").AssertSee("Batalkan selesai")
 	c.TravelTo(now.Add(time.Hour))
-	c.Get("/tasks").AssertSee("Not started yet").AssertDontSee("Available soonest")
+	c.Get("/tasks?effort=all").AssertSee("Not started yet").AssertDontSee("Available soonest")
 	c.Post(soonPath, url.Values{"state": {"pending"}}).AssertStatus(http.StatusConflict).AssertSee("sudah tidak ada di daftar tugas aktif")
 	count, err = db.SelectOne[int](c.Context(), `SELECT count(*) FROM giveaway_tasks WHERE giveaway_id=? AND member='jyo' AND completed_at IS NOT NULL`, soon)
 	if err != nil || count != 1 {

@@ -34,7 +34,11 @@ type Tab struct {
 	Selected  bool
 }
 
-const ungroupedFilter = "ungrouped"
+const (
+	defaultFilter   = "basic"
+	allFilter       = "all"
+	ungroupedFilter = "ungrouped"
+)
 
 func Index(r *web.Request) *web.Response { return render(r, "", http.StatusOK) }
 
@@ -70,11 +74,11 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		return web.Fail(err)
 	}
 	filter := effortFilter(r)
-	p := Page{Name: member.Name, Problem: problem, Filtered: filter != "",
-		Tabs: []Tab{{Name: "Semua", URL: "/tasks", Selected: filter == ""}}}
+	p := Page{Name: member.Name, Problem: problem, Filtered: filter != allFilter,
+		Tabs: []Tab{{Name: "Semua", URL: filterURL(allFilter), Selected: filter == allFilter}}}
 	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
 	for _, task := range list {
-		if filter != "" && filter != filterKey(task.TaskEffort) {
+		if filter != allFilter && filter != filterKey(task.TaskEffort) {
 			continue
 		}
 		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filterQuery(filter))}
@@ -101,10 +105,10 @@ func render(r *web.Request, problem string, status int) *web.Response {
 
 func effortFilter(r *web.Request) string {
 	filter := r.URL.Query().Get("effort")
-	if filter == ungroupedFilter || actions.HasOption(models.TaskEfforts(), filter) {
+	if filter == allFilter || filter == ungroupedFilter || (filter != "" && actions.HasOption(models.TaskEfforts(), filter)) {
 		return filter
 	}
-	return ""
+	return defaultFilter
 }
 
 func filterKey(effort string) string {
@@ -119,8 +123,5 @@ func filterURL(filter string) string {
 }
 
 func filterQuery(filter string) string {
-	if filter == "" {
-		return ""
-	}
 	return "?effort=" + filter
 }
