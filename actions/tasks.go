@@ -30,6 +30,9 @@ type AccountTask struct {
 
 func (t Task) Deadline() string     { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
 func (t Task) PlatformName() string { return (models.Giveaway{Platform: t.Platform}).PlatformName() }
+func (t Task) EntryParts() []models.EntryPart {
+	return (models.Giveaway{EntrySteps: t.EntrySteps, Platform: t.Platform}).EntryParts()
+}
 func (t Task) AccountPlatformName() string {
 	if t.Platform == "instagram" {
 		return "IG"

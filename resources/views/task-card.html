@@ -4,7 +4,7 @@
     <h4><a href="/giveaways/{{.ID}}">{{.Title}}</a></h4>
     <p class="meta">Batas waktu: {{.Deadline}} ({{.TimeZone}})</p>
     {{if .Accounts}}<p class="meta">{{.CompletedAccounts}} dari {{len .Accounts}} akun selesai</p>{{end}}
-    {{if .EntrySteps}}<details><summary>Cara ikut</summary><p class="prose">{{.EntrySteps}}</p></details>{{end}}
+    {{if .EntrySteps}}<details><summary>Cara ikut</summary><p class="prose">{{template "entry-steps" .EntryParts}}</p></details>{{end}}
   </div>
   <div class="task-actions">
     <a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{.SourceURL}}">Buka sumber ↗</a>
