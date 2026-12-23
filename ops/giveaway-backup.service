@@ -12,3 +12,4 @@ ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/srv/giveaway-production/backups /srv/giveaway-production/shared
 MemoryMax=384M
+RestrictAddressFamilies=AF_UNIX AF_INET

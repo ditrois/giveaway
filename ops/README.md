@@ -16,7 +16,7 @@ The first installation must explicitly commission a writer-aware release while t
 
 ## Offsite backups
 
-`giveaway-backup.py` uses SQLite's backup API as the database owner, validates integrity and foreign keys, encrypts with AES-256-GCM, writes a unique object to the **private** `ditrois-giveaway-backups` bucket, downloads it, decrypts into an isolated restore-check directory, and verifies bytes, integrity and counts. Only then is `backups/latest.json` replaced. Each release requires a receipt newer than its backup-service start. The encryption key and bucket-scoped R2 credentials live in `/etc/giveaway/backup.json` (root 0600), never GitHub. Preserve a separate protected copy of the recovery key. Dependencies: Ubuntu `python3-boto3`, `python3-cryptography`.
+`giveaway-backup.py` uses SQLite's backup API as the database owner, validates integrity and foreign keys, encrypts with AES-256-GCM, writes a unique object to the **private** `ditrois-giveaway-backups` bucket, downloads it, decrypts into an isolated restore-check directory, and verifies bytes, integrity and counts. Only then is `backups/latest.json` replaced. Each release requires a receipt newer than its backup-service start. The encryption key and bucket-scoped R2 credentials live in `/etc/giveaway/backup.json` (root 0600), never GitHub. Preserve a separate protected copy of the recovery key. Dependencies: Ubuntu `python3-boto3`, `python3-cryptography`. The backup service permits IPv4 and Unix sockets only so R2 traffic uses the OVH IPv4 address admitted by the bucket credential.
 
 Install the backup service/timer and release-retention service from this directory. Backup retention is deliberately separate: these helpers never delete database snapshots or offsite backups.
 
