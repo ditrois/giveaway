@@ -1,0 +1,30 @@
+{{template "app-head" "Akun media sosial"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <a class="breadcrumb" href="/tasks">← Tugas saya</a>
+  <div class="page-heading"><p class="eyebrow">Pengaturan pribadi</p><h1>Akun media sosial</h1><p>{{.Name}}, tambahkan akun yang Anda gunakan untuk mengikuti program hadiah. Anda dapat menyimpan beberapa akun di setiap platform.</p></div>
+  {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
+  <div class="account-grid">
+    <section class="panel detail"><h2>Tambah akun</h2><p class="meta">Cukup masukkan nama pengguna. Jangan masukkan kata sandi akun media sosial.</p>
+      <form class="account-form" method="post" action="/settings/accounts">{{csrfField}}
+        <label>Platform<select name="platform" required><option value="">Pilih platform</option>{{range .Platforms}}<option value="{{.Value}}" {{if eq .Value $.Platform}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+        <label>Nama pengguna<input name="handle" required maxlength="65" value="{{.Handle}}" placeholder="Misalnya, @namaanda" autocapitalize="none" spellcheck="false"></label>
+        <button type="submit" class="button primary">Tambah akun</button>
+      </form>
+    </section>
+    <section class="panel detail"><h2>Akun aktif</h2>
+      {{if .Active}}<ul class="account-list">{{range .Active}}<li>
+        <div class="card-top"><strong>@{{.Handle}}</strong><span class="status">{{.PlatformName}}</span></div>
+        <form class="inline-form" method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}
+          <label for="social-{{.ID}}">Nama pengguna<input id="social-{{.ID}}" name="handle" required maxlength="65" value="@{{.Handle}}" autocapitalize="none" spellcheck="false"></label>
+          <button class="button secondary" type="submit" name="action" value="rename">Simpan nama</button>
+        </form>
+        <form method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}<button class="plain" type="submit" name="action" value="archive" aria-label="Arsipkan @{{.Handle}}">Arsipkan akun</button></form>
+      </li>{{end}}</ul>{{else}}<p class="meta">Belum ada akun aktif.</p>{{end}}
+      {{if .Archived}}<h3>Akun diarsipkan</h3><p class="meta">Akun tidak muncul di tugas saat diarsipkan. Riwayatnya tetap tersimpan.</p>
+        <ul class="account-list">{{range .Archived}}<li class="account-restore"><div><strong>@{{.Handle}}</strong><p class="meta">{{.PlatformName}}</p></div>
+          <form method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}<button class="button secondary" type="submit" name="action" value="restore" aria-label="Aktifkan kembali @{{.Handle}}">Aktifkan kembali</button></form>
+        </li>{{end}}</ul>{{end}}
+    </section>
+  </div>
+</main>{{template "app-foot"}}

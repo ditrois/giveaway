@@ -23,15 +23,16 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	form, err := r.Bind[struct {
-		State string `json:"state"`
+		State     string `json:"state"`
+		AccountID int64  `json:"account_id"`
 	}]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	if form.State != "done" && form.State != "pending" {
+	if form.AccountID < 0 || (form.State != "done" && form.State != "pending") {
 		return web.Abort(http.StatusBadRequest)
 	}
-	err = actions.SetTaskDone(r, workspace.Current(r).ID, id, form.State == "done")
+	err = actions.SetTaskDone(r, workspace.Current(r).ID, id, form.AccountID, form.State == "done")
 	if errors.Is(err, actions.ErrInactiveGiveaway) {
 		return render(r, err.Error(), http.StatusConflict)
 	}
@@ -49,7 +50,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	}
 	p := Page{Name: member.Name, Problem: problem}
 	for _, task := range list {
-		if task.CompletedAt != nil {
+		if task.Done() {
 			p.Done = append(p.Done, task)
 		} else {
 			p.Pending = append(p.Pending, task)

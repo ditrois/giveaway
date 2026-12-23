@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"github.com/ditrois/giveaway/models"
@@ -9,7 +10,7 @@ import (
 	"go.laravel.com/db"
 )
 
-var ErrInactiveGiveaway = errors.New("Program ini sudah tidak ada di daftar tugas aktif Anda.")
+var ErrInactiveGiveaway = errors.New("Program ini sudah tidak ada di daftar tugas aktif Anda atau pilihan akunnya telah berubah. Muat ulang daftar tugas.")
 
 const activeWindow = `g.status='open' AND g.deadline_unix>? AND (g.starts_at='' OR g.starts_unix<=?)`
 
@@ -17,29 +18,94 @@ type Task struct {
 	ID                                                                  int64
 	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps string
 	CompletedAt                                                         *int64
+	Accounts                                                            []AccountTask `db:"-"`
+}
+
+type AccountTask struct {
+	ID          int64
+	Handle      string
+	CompletedAt *int64
 }
 
 func (t Task) Deadline() string     { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
 func (t Task) PlatformName() string { return (models.Giveaway{Platform: t.Platform}).PlatformName() }
+func (t Task) AccountPlatformName() string {
+	if t.Platform == "instagram" {
+		return "IG"
+	}
+	return t.PlatformName()
+}
+
+func (t Task) Done() bool {
+	if len(t.Accounts) == 0 {
+		return t.CompletedAt != nil
+	}
+	return t.CompletedAccounts() == len(t.Accounts)
+}
+
+func (t Task) CompletedAccounts() int {
+	n := 0
+	for _, a := range t.Accounts {
+		if a.CompletedAt != nil {
+			n++
+		}
+	}
+	return n
+}
+
+func (t Task) Social() bool { return HasOption(models.SocialPlatforms(), t.Platform) }
 
 func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 	now := date.Now(ctx).Unix()
-	return db.Select[Task](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps, t.completed_at
+	type row struct {
+		Task
+		AccountID          *int64
+		Handle             string
+		AccountCompletedAt *int64
+	}
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps, t.completed_at,
+		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
-		WHERE `+activeWindow+` ORDER BY g.deadline_unix, g.id`, member, now, now)
+		LEFT JOIN social_accounts a ON a.platform=g.platform AND a.member=? AND a.archived_at IS NULL
+		LEFT JOIN giveaway_account_tasks act ON act.giveaway_id=g.id AND act.account_id=a.id
+		WHERE `+activeWindow+` ORDER BY g.deadline_unix, g.id, a.handle_key, a.id`, member, member, now, now)
+	if err != nil {
+		return nil, err
+	}
+	var tasks []Task
+	for _, row := range rows {
+		if len(tasks) == 0 || tasks[len(tasks)-1].ID != row.ID {
+			tasks = append(tasks, row.Task)
+		}
+		if row.AccountID != nil {
+			t := &tasks[len(tasks)-1]
+			t.Accounts = append(t.Accounts, AccountTask{ID: *row.AccountID, Handle: row.Handle, CompletedAt: row.AccountCompletedAt})
+		}
+	}
+	return tasks, nil
 }
 
-func SetTaskDone(ctx context.Context, member string, id int64, done bool) error {
+func SetTaskDone(ctx context.Context, member string, id int64, accountID int64, done bool) error {
 	now := date.Now(ctx).Unix()
 	var completedAt *int64
 	if done {
 		completedAt = &now
 	}
-	result, err := db.Exec(ctx, `INSERT INTO giveaway_tasks(member,giveaway_id,completed_at)
-		SELECT ?,g.id,? FROM giveaways g WHERE g.id=? AND `+activeWindow+`
-		ON CONFLICT(member,giveaway_id) DO UPDATE SET completed_at=CASE
-			WHEN excluded.completed_at IS NULL THEN NULL
-			ELSE COALESCE(giveaway_tasks.completed_at,excluded.completed_at) END`, member, completedAt, id, now, now)
+	const keepFirstCompletion = `completed_at=CASE WHEN excluded.completed_at IS NULL THEN NULL
+		ELSE COALESCE(completed_at,excluded.completed_at) END`
+	var result sql.Result
+	var err error
+	if accountID > 0 {
+		result, err = db.Exec(ctx, `INSERT INTO giveaway_account_tasks(account_id,giveaway_id,completed_at)
+			SELECT a.id,g.id,? FROM giveaways g JOIN social_accounts a ON a.platform=g.platform
+			WHERE a.id=? AND a.member=? AND a.archived_at IS NULL AND g.id=? AND `+activeWindow+`
+			ON CONFLICT(account_id,giveaway_id) DO UPDATE SET `+keepFirstCompletion, completedAt, accountID, member, id, now, now)
+	} else {
+		result, err = db.Exec(ctx, `INSERT INTO giveaway_tasks(member,giveaway_id,completed_at)
+			SELECT ?,g.id,? FROM giveaways g WHERE g.id=? AND `+activeWindow+`
+			AND NOT EXISTS (SELECT 1 FROM social_accounts a WHERE a.member=? AND a.platform=g.platform AND a.archived_at IS NULL)
+			ON CONFLICT(member,giveaway_id) DO UPDATE SET `+keepFirstCompletion, member, completedAt, id, now, now, member)
+	}
 	if err != nil {
 		return err
 	}

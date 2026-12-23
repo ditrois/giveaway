@@ -88,3 +88,10 @@ legend{padding:0 6px;color:var(--green);font-weight:760}
 @media(max-width:955px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:610px){.topbar-inner,.container,.footer{width:calc(100% - 30px)}.topbar-inner{gap:9px;flex-wrap:wrap;padding:9px 0}.topbar nav{order:3;width:100%;gap:14px}.container{padding-block:19px 48px}.hero{align-items:start;flex-direction:column;gap:15px;padding:21px 17px}.cards,.detail-grid{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .search{grid-column:1/-1}.fields{grid-template-columns:1fr}.editor fieldset{padding-inline:12px}.detail{padding:16px}.inline-form .button{padding-inline:9px}}
 @media(max-width:610px){.task{flex-direction:column;gap:13px}.task-actions .button{padding-inline:10px}}
+.account-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:15px;align-items:start}
+.account-form{display:grid;gap:12px;margin-top:14px}.account-form .button{justify-self:start}
+.account-list{list-style:none;margin:12px 0 0;padding:0}.account-list li{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.account-list li:last-child{padding-bottom:0}
+.account-list .inline-form{margin-top:7px}.account-list .inline-form input{margin:0}.account-restore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.task-actions{max-width:min(390px,52%);justify-content:flex-end}.task-account-actions{display:grid;gap:6px;width:100%;min-width:0}.task-account-actions .button{width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.task-add-account{flex-basis:100%;text-align:right;font-size:.86rem;font-weight:670}
+@media(max-width:610px){.account-grid{grid-template-columns:minmax(0,1fr)}.task-actions{justify-content:flex-start;width:100%;max-width:100%}.task-add-account{text-align:left}}

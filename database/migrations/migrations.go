@@ -15,6 +15,7 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000004_create_catalogue", Run: catalogue},
 	{Name: "0001_01_01_000005_create_tasks", Run: tasks},
 	{Name: "0001_01_01_000006_translate_categories", Run: translateCategories},
+	{Name: "0001_01_01_000007_create_social_accounts", Run: socialAccounts},
 }
 
 func users(ctx context.Context) error {

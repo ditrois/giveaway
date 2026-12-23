@@ -3,9 +3,10 @@
 <main class="container reading" id="main">
   <section class="hero">
     <div><p class="eyebrow"><span class="accent-dot"></span> Daftar tugas pribadi</p><h1>Tugas saya</h1><p>{{.Name}}, program berikut sedang menerima peserta. Ikuti petunjuk di sumber asli, lalu tandai tugas selesai di sini.</p></div>
-    <a class="button secondary" href="/">Buka katalog</a>
+    <a class="button secondary" href="/settings/accounts">Kelola akun</a>
   </section>
   {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
+  <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <section aria-labelledby="pending-title">
     <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{len .Pending}}</span></h2></div>
     {{if .Pending}}<div class="task-list">{{range .Pending}}{{template "task-card" .}}{{end}}</div>

@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"github.com/ditrois/giveaway/handlers/accounts"
 	"github.com/ditrois/giveaway/handlers/giveaways"
 	"github.com/ditrois/giveaway/handlers/sessions"
 	"github.com/ditrois/giveaway/handlers/tasks"
@@ -28,6 +29,9 @@ func Web(route *routing.Router, _ *config.Config) {
 	team.Get("/", giveaways.Index).Name("dashboard")
 	team.Get("/tasks", tasks.Index)
 	team.Post("/tasks/{giveaway}", tasks.Update)
+	team.Get("/settings/accounts", accounts.Index)
+	team.Post("/settings/accounts", accounts.Store)
+	team.Post("/settings/accounts/{account}", accounts.Update)
 	team.Get("/giveaways/new", giveaways.Create)
 	team.Post("/giveaways", giveaways.Store)
 	team.Get("/giveaways/{giveaway}", giveaways.Show)

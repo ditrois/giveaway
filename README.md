@@ -37,7 +37,9 @@ The command is optional and safe to rerun. It creates source-only drafts; organi
 
 Sign-in opens **My tasks**. Every member gets the same list of **Open** giveaways that have started (or have no start date) and have a known deadline that is still in the future. The list is sorted by deadline. Drafts, Upcoming giveaways, and giveaways without a deadline stay in the catalogue. Expired tasks drop off automatically, and their saved completion state is retained.
 
-Open the original source to enter manually, then choose **Mark done**. You can undo that with **Mark to do** while the giveaway is open. Checking off a task never changes another person's list or submits anything to the giveaway organizer.
+Use **Akun saya** to save multiple handles for Instagram, TikTok, Facebook, YouTube, or X. Only handles are stored; the app does not connect to or sign in to social platforms. Rename a handle to correct it or track a username change on the same account. Archive an unused account to hide it from tasks, or restore it to recover its checklist history.
+
+Open the original source to enter manually. **Tugas saya** shows a separate completion button for each active account on the giveaway's platform, and moves the giveaway to **Selesai** only after all matching accounts are marked. Without a matching account, the original member-level button is available. Member-level history is retained separately and never automatically applied to a particular account. Each completion can be undone while the giveaway is open. Follow the organizer's rules on multiple entries. Checking off a task does not submit an entry.
 
 ## Operations
 
