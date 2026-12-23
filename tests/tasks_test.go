@@ -13,9 +13,13 @@ import (
 
 func TestSharedLoginOnlyAllowsListedMembers(t *testing.T) {
 	c := newWorkspace(t)
-	c.Get("/login").AssertOK().AssertSeeInOrder("Jyo", "Devi", "Prema", "Ersa")
+	page := c.Get("/login").AssertOK().AssertSeeInOrder("Jyo", "Devi", "Prema", "Ersa").AssertDontSeeHTML(`<select name="member"`)
+	for _, member := range []string{"jyo", "devi", "prema", "ersa"} {
+		page.AssertSeeHTML(`type="radio" name="member" value="` + member + `" required`)
+	}
 	c.Post("/login", url.Values{"member": {"owner"}, "password": {testPassword}}).AssertUnprocessable()
-	c.Post("/login", url.Values{"member": {"prema"}, "password": {"incorrect"}}).AssertUnprocessable().AssertDontSee("incorrect")
+	c.Post("/login", url.Values{"member": {"prema"}, "password": {"incorrect"}}).AssertUnprocessable().AssertDontSee("incorrect").
+		AssertSeeHTML(`type="radio" name="member" value="prema" required checked`)
 	c.Get("/tasks").AssertRedirect("/login")
 	loginAs(t, c, "prema", "Prema")
 	c.Get("/tasks").AssertSeeHTML(`<span class="member-name">Prema</span>`)

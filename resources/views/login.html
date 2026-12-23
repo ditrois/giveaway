@@ -7,7 +7,15 @@
     <form method="post" action="/login">
       {{csrfField}}
       {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
-      <label>Masuk sebagai<select name="member" autocomplete="username" required><option value="">Pilih nama Anda</option>{{range .Members}}<option value="{{.ID}}" {{if eq .ID $.Selected}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <fieldset class="member-picker">
+        <legend>Masuk sebagai</legend>
+        <div class="member-choices">
+          {{range .Members}}<label class="member-choice">
+            <input type="radio" name="member" value="{{.ID}}" required{{if eq .ID $.Selected}} checked{{end}}>
+            <span>{{.Name}}</span>
+          </label>{{end}}
+        </div>
+      </fieldset>
       <label>Kata sandi bersama<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
       <button class="button primary" type="submit">Masuk <span aria-hidden="true">→</span></button>
     </form>
