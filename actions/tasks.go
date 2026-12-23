@@ -13,6 +13,9 @@ import (
 var ErrInactiveGiveaway = errors.New("Program ini sudah tidak ada di daftar tugas aktif Anda atau pilihan akunnya telah berubah. Muat ulang daftar tugas.")
 
 const activeWindow = `g.status='open' AND g.deadline_unix>? AND (g.starts_at='' OR g.starts_unix<=?)`
+const matchingAccount = `a.member=? AND a.platform=g.platform AND a.archived_at IS NULL`
+const accountEligible = `NOT EXISTS (SELECT 1 FROM account_task_exclusions e WHERE e.account_id=a.id AND e.task_effort=g.task_effort)`
+const noMatchingAccounts = `NOT EXISTS (SELECT 1 FROM social_accounts a WHERE ` + matchingAccount + `)`
 
 type Task struct {
 	ID                                                                  int64
@@ -70,9 +73,10 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 	rows, err := db.Select[row](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
-		LEFT JOIN social_accounts a ON a.platform=g.platform AND a.member=? AND a.archived_at IS NULL
+		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`
 		LEFT JOIN giveaway_account_tasks act ON act.giveaway_id=g.id AND act.account_id=a.id
-		WHERE `+activeWindow+` ORDER BY g.deadline_unix, g.id, a.handle_key, a.id`, member, member, now, now)
+		WHERE `+activeWindow+` AND (a.id IS NOT NULL OR `+noMatchingAccounts+`)
+		ORDER BY g.deadline_unix, g.id, a.handle_key, a.id`, member, member, now, now, member)
 	if err != nil {
 		return nil, err
 	}
@@ -101,13 +105,13 @@ func SetTaskDone(ctx context.Context, member string, id int64, accountID int64, 
 	var err error
 	if accountID > 0 {
 		result, err = db.Exec(ctx, `INSERT INTO giveaway_account_tasks(account_id,giveaway_id,completed_at)
-			SELECT a.id,g.id,? FROM giveaways g JOIN social_accounts a ON a.platform=g.platform
-			WHERE a.id=? AND a.member=? AND a.archived_at IS NULL AND g.id=? AND `+activeWindow+`
+			SELECT a.id,g.id,? FROM giveaways g JOIN social_accounts a ON a.id=?
+			WHERE `+matchingAccount+` AND g.id=? AND `+activeWindow+` AND `+accountEligible+`
 			ON CONFLICT(account_id,giveaway_id) DO UPDATE SET `+keepFirstCompletion, completedAt, accountID, member, id, now, now)
 	} else {
 		result, err = db.Exec(ctx, `INSERT INTO giveaway_tasks(member,giveaway_id,completed_at)
 			SELECT ?,g.id,? FROM giveaways g WHERE g.id=? AND `+activeWindow+`
-			AND NOT EXISTS (SELECT 1 FROM social_accounts a WHERE a.member=? AND a.platform=g.platform AND a.archived_at IS NULL)
+			AND `+noMatchingAccounts+`
 			ON CONFLICT(member,giveaway_id) DO UPDATE SET `+keepFirstCompletion, member, completedAt, id, now, now, member)
 	}
 	if err != nil {

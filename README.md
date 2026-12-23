@@ -43,6 +43,8 @@ Use **Akun saya** to save multiple handles for Instagram, TikTok, Facebook, YouT
 
 Open the original source to enter manually. **Tugas saya** shows a separate completion button for each active account on the giveaway's platform, and moves the giveaway to **Selesai** only after all matching accounts are marked. Without a matching account, the original member-level button is available. Member-level history is retained separately and never automatically applied to a particular account. Each completion can be undone while the giveaway is open. Follow the organizer's rules on multiple entries. Checking off a task does not submit an entry.
 
+In **Akun saya**, use **Kecualikan jenis tugas** to omit selected task types for an individual account. If all active accounts for a platform exclude a task type, those tasks are hidden for that member. Clearing an exclusion restores the account's saved progress.
+
 ## Operations
 
 Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and set a unique shared password at least 16 bytes long (never `password`). Keep the workspace behind a private network or separate access controls: anyone with the shared password can select any name, so the name is for tracking and is not independent proof of identity. Every signed-in member can edit the shared catalogue. Put SQLite on a persistent volume and back it up with a consistent snapshot rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. No production deployment or schedules are configured.

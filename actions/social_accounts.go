@@ -18,11 +18,67 @@ var (
 	ErrAccountHandle    = errors.New("Masukkan nama pengguna, bukan tautan. Gunakan 1–64 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.")
 	ErrAccountDuplicate = errors.New("Akun ini sudah terdaftar di platform tersebut. Jika diarsipkan, aktifkan kembali dari daftar akun.")
 	ErrAccountNotFound  = errors.New("Akun media sosial tidak ditemukan.")
+	ErrAccountEffort    = errors.New("Pilih jenis tugas yang tersedia untuk dikecualikan.")
 )
 
 func SocialAccounts(ctx context.Context, member string) ([]models.SocialAccount, error) {
-	return db.Select[models.SocialAccount](ctx, `SELECT id,platform,handle,archived_at FROM social_accounts
+	accounts, err := db.Select[models.SocialAccount](ctx, `SELECT id,platform,handle,archived_at FROM social_accounts
 		WHERE member=? ORDER BY archived_at IS NOT NULL, platform, handle_key, id`, member)
+	if err != nil || len(accounts) == 0 {
+		return accounts, err
+	}
+	type exclusion struct {
+		AccountID  int64
+		TaskEffort string
+	}
+	exclusions, err := db.Select[exclusion](ctx, `SELECT e.account_id,e.task_effort FROM account_task_exclusions e
+		JOIN social_accounts a ON a.id=e.account_id WHERE a.member=?`, member)
+	if err != nil {
+		return nil, err
+	}
+	selected := make(map[int64]map[string]bool)
+	for _, item := range exclusions {
+		if selected[item.AccountID] == nil {
+			selected[item.AccountID] = make(map[string]bool)
+		}
+		selected[item.AccountID][item.TaskEffort] = true
+	}
+	for i := range accounts {
+		accounts[i].ExcludedEfforts = selected[accounts[i].ID]
+	}
+	return accounts, nil
+}
+
+func SetAccountTaskExclusions(ctx context.Context, member string, id int64, efforts []string) error {
+	options := models.TaskEfforts()
+	selected := make(map[string]bool)
+	for _, effort := range efforts {
+		if !HasOption(options, effort) {
+			return ErrAccountEffort
+		}
+		selected[effort] = true
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		owned, err := db.Table("social_accounts").WhereEq("id", id).WhereEq("member", member).WhereNull("archived_at").Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if !owned {
+			return ErrAccountNotFound
+		}
+		if _, err := db.Exec(ctx, `DELETE FROM account_task_exclusions WHERE account_id=?`, id); err != nil {
+			return err
+		}
+		for _, option := range options {
+			if selected[option.Value] {
+				if _, err := db.Exec(ctx, `INSERT INTO account_task_exclusions(account_id,task_effort) VALUES (?,?)`, id, option.Value); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
 }
 
 func CreateSocialAccount(ctx context.Context, member, platform, handle string) error {

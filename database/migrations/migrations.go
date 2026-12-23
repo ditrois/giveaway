@@ -17,6 +17,7 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000006_translate_categories", Run: translateCategories},
 	{Name: "0001_01_01_000007_create_social_accounts", Run: socialAccounts},
 	{Name: "0001_01_01_000008_add_task_effort", Run: taskEffort},
+	{Name: "0001_01_01_000009_add_account_task_exclusions", Run: accountTaskExclusions},
 }
 
 func taskEffort(ctx context.Context) error {

@@ -101,3 +101,6 @@ legend{padding:0 6px;color:var(--green);font-weight:760}
 .task-tabs a:hover{background:#eef3e9;text-decoration:underline}
 .task-tabs a[aria-current="page"]{background:var(--green);color:white}
 @media(max-width:610px){.task-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-tabs a{text-align:center}}
+.account-exclusions{margin-top:13px}.account-exclusions fieldset{min-width:0;margin:0 0 8px;padding:0;border:0}.account-exclusions legend{padding:0;color:var(--ink);font-size:.86rem}
+.account-efforts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.account-efforts label{display:flex;align-items:center;gap:6px;min-height:42px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.account-efforts input{flex:none;accent-color:var(--green);width:17px;height:17px;margin:0}
+.account-efforts label:has(input:checked){background:#e6efd9;border-color:var(--green)}

@@ -11,15 +11,16 @@ import (
 )
 
 type Page struct {
-	Platforms                       []models.Option
+	Platforms, TaskEfforts          []models.Option
 	Active, Archived                []models.SocialAccount
 	Name, Problem, Platform, Handle string
 }
 
 type Input struct {
-	Platform string `json:"platform"`
-	Handle   string `json:"handle"`
-	Action   string `json:"action"`
+	Platform        string   `json:"platform"`
+	Handle          string   `json:"handle"`
+	Action          string   `json:"action"`
+	ExcludedEfforts []string `json:"excluded_efforts"`
 }
 
 func Index(r *web.Request) *web.Response { return render(r, Input{}, "", http.StatusOK) }
@@ -46,6 +47,13 @@ func Update(r *web.Request) *web.Response {
 	switch input.Action {
 	case "rename":
 		err = actions.RenameSocialAccount(r, member, id, input.Handle)
+	case "exclusions":
+		for i, effort := range input.ExcludedEfforts {
+			if effort == "ungrouped" {
+				input.ExcludedEfforts[i] = ""
+			}
+		}
+		err = actions.SetAccountTaskExclusions(r, member, id, input.ExcludedEfforts)
 	case "archive", "restore":
 		err = actions.SetSocialAccountArchived(r, member, id, input.Action == "archive")
 	default:
@@ -60,7 +68,7 @@ func saved(r *web.Request, input Input, err error) *web.Response {
 		return web.Redirect("/settings/accounts").WithStatus(http.StatusSeeOther)
 	case errors.Is(err, actions.ErrAccountNotFound):
 		return web.Abort(http.StatusNotFound)
-	case errors.Is(err, actions.ErrAccountPlatform), errors.Is(err, actions.ErrAccountHandle), errors.Is(err, actions.ErrAccountDuplicate):
+	case errors.Is(err, actions.ErrAccountPlatform), errors.Is(err, actions.ErrAccountHandle), errors.Is(err, actions.ErrAccountDuplicate), errors.Is(err, actions.ErrAccountEffort):
 		return render(r, input, err.Error(), http.StatusUnprocessableEntity)
 	default:
 		return web.Fail(err)
@@ -73,7 +81,7 @@ func render(r *web.Request, input Input, problem string, status int) *web.Respon
 	if err != nil {
 		return web.Fail(err)
 	}
-	p := Page{Name: member.Name, Platforms: models.SocialPlatforms(), Problem: problem, Platform: input.Platform, Handle: input.Handle}
+	p := Page{Name: member.Name, Platforms: models.SocialPlatforms(), TaskEfforts: models.TaskEfforts(), Problem: problem, Platform: input.Platform, Handle: input.Handle}
 	for _, account := range list {
 		if account.ArchivedAt == nil {
 			p.Active = append(p.Active, account)

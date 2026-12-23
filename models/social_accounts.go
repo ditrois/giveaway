@@ -4,6 +4,7 @@ type SocialAccount struct {
 	ID               int64
 	Platform, Handle string
 	ArchivedAt       *int64
+	ExcludedEfforts  map[string]bool `db:"-"`
 }
 
 func SocialPlatforms() []Option {

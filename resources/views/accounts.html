@@ -19,6 +19,16 @@
           <label for="social-{{.ID}}">Nama pengguna<input id="social-{{.ID}}" name="handle" required maxlength="65" value="@{{.Handle}}" autocapitalize="none" spellcheck="false"></label>
           <button class="button secondary" type="submit" name="action" value="rename">Simpan nama</button>
         </form>
+        <form class="account-exclusions" method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}
+          {{$account := .}}
+          <fieldset><legend>Kecualikan jenis tugas</legend>
+            <p class="meta">Akun ini tidak akan muncul pada jenis tugas yang dipilih.</p>
+            <div class="account-efforts">
+              {{range $.TaskEfforts}}<label><input type="checkbox" name="excluded_efforts[]" value="{{if .Value}}{{.Value}}{{else}}ungrouped{{end}}"{{if index $account.ExcludedEfforts .Value}} checked{{end}}> {{.Name}}</label>{{end}}
+            </div>
+          </fieldset>
+          <button class="button secondary" type="submit" name="action" value="exclusions">Simpan pengecualian</button>
+        </form>
         <form method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}<button class="plain" type="submit" name="action" value="archive" aria-label="Arsipkan @{{.Handle}}">Arsipkan akun</button></form>
       </li>{{end}}</ul>{{else}}<p class="meta">Belum ada akun aktif.</p>{{end}}
       {{if .Archived}}<h3>Akun diarsipkan</h3><p class="meta">Akun tidak muncul di tugas saat diarsipkan. Riwayatnya tetap tersimpan.</p>
