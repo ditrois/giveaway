@@ -10,8 +10,8 @@ import (
 	"go.laravel.com/db"
 )
 
-var ErrTaxonName = errors.New("Enter a name between 1 and 50 characters.")
-var ErrDuplicateTaxon = errors.New("That name is already in use.")
+var ErrTaxonName = errors.New("Masukkan nama sepanjang 1–50 karakter.")
+var ErrDuplicateTaxon = errors.New("Nama tersebut sudah digunakan.")
 
 type Taxonomy struct{ Categories, Labels []models.Taxon }
 

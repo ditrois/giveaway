@@ -53,7 +53,7 @@ func ValidateConfiguration(app *laravel.Registrar) error {
 	if cfg.App.Env == config.Local && loopback && len(password) <= 256 {
 		return nil
 	}
-	return errors.New("GIVEAWAY_SHARED_PASSWORD must be 16–256 bytes outside loopback local development")
+	return errors.New("GIVEAWAY_SHARED_PASSWORD harus sepanjang 16–256 bita di luar pengembangan lokal pada alamat loopback")
 }
 
 func (a Access) Matches(password string) bool {

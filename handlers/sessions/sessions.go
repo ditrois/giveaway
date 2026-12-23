@@ -29,7 +29,7 @@ func Store(r *web.Request) *web.Response {
 	member := workspace.Lookup(form.Member)
 	access := laravel.ServicesOf[*workspace.Access](r)
 	if member.ID == "" || !access.Matches(form.Password) {
-		return web.View("login", Page{Members: workspace.Members(), Selected: member.ID, Problem: "Choose your name and enter the shared password."}).WithStatus(http.StatusUnprocessableEntity)
+		return web.View("login", Page{Members: workspace.Members(), Selected: member.ID, Problem: "Pilih nama Anda dan pastikan kata sandi bersama sudah benar."}).WithStatus(http.StatusUnprocessableEntity)
 	}
 	workspace.SignIn(r, member)
 	return web.Redirect("/tasks").WithStatus(http.StatusSeeOther)

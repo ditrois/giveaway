@@ -35,13 +35,13 @@ func login(t *testing.T, c *laraveltest.Client) {
 
 func loginAs(t *testing.T, c *laraveltest.Client, member, name string) {
 	t.Helper()
-	res := c.Get("/login").AssertOK().AssertSee("Private workspace")
+	res := c.Get("/login").AssertOK().AssertSee("Ruang kerja privat")
 	match := regexp.MustCompile(`name="_token" value="([^"]+)"`).FindStringSubmatch(res.Body)
 	if len(match) != 2 {
 		t.Fatal("login form has no CSRF token")
 	}
 	c.Post("/login", url.Values{"member": {member}, "password": {testPassword}, "_token": {match[1]}}).
-		AssertRedirect("/tasks").AssertSee("My tasks").AssertSee(name + ", these giveaways")
+		AssertRedirect("/tasks").AssertSee("Tugas saya").AssertSee(name + ", program berikut")
 }
 
 func TestWorkspaceRequiresLogin(t *testing.T) {
@@ -76,7 +76,7 @@ func TestPaginationKeepsFiltersAndDeadlineOrder(t *testing.T) {
 	}
 	c.Get("/?q=Prize+batch&status=open").AssertOK().AssertSeeInOrder("Prize batch 24", "Prize batch 01").AssertDontSee("Prize batch 00").
 		AssertSeeHTML(`page=2&amp;q=Prize&#43;batch&amp;status=open`)
-	c.Get("/?page=2&q=Prize+batch&status=open").AssertOK().AssertSee("Prize batch 00").AssertDontSee("Prize batch 01").AssertSee("Previous")
+	c.Get("/?page=2&q=Prize+batch&status=open").AssertOK().AssertSee("Prize batch 00").AssertDontSee("Prize batch 01").AssertSee("Sebelumnya")
 }
 
 func TestCreateFilterEditAndArchive(t *testing.T) {
@@ -85,7 +85,7 @@ func TestCreateFilterEditAndArchive(t *testing.T) {
 	c.Post("/taxonomy/categories", url.Values{"name": {"Books"}}).AssertRedirect("/taxonomy").AssertSee("Books")
 	c.Post("/taxonomy/labels", url.Values{"name": {"Local pickup"}}).AssertRedirect("/taxonomy").AssertSee("Local pickup")
 	c.Post("/taxonomy/labels", url.Values{"name": {"Needs review"}}).AssertRedirect("/taxonomy")
-	c.Post("/taxonomy/labels", url.Values{"name": {" local   Pickup "}}).AssertUnprocessable().AssertSee("already in use")
+	c.Post("/taxonomy/labels", url.Values{"name": {" local   Pickup "}}).AssertUnprocessable().AssertSee("sudah digunakan")
 	taxa, err := actions.Taxa(c.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -106,24 +106,24 @@ func TestCreateFilterEditAndArchive(t *testing.T) {
 		"notes": {"Details verified by operator"}, "rules_url": {"https://example.test/rules"}, "results_url": {"https://example.test/results"},
 		"winner_details": {"Results link saved for review"},
 	}
-	c.Get("/giveaways/new").AssertOK().AssertSee("New giveaway")
+	c.Get("/giveaways/new").AssertOK().AssertSee("Tambah program")
 	c.Post("/giveaways", form).AssertRedirect("/giveaways/1").AssertSee("Weekend draw 100%").AssertSee("Local pickup").AssertSee("Needs review").
-		AssertSee("https://www.instagram.com/p/Synthetic01/").AssertSee("20 Feb 2030 · 19:15").AssertSee("Details verified by operator").
+		AssertSee("https://www.instagram.com/p/Synthetic01/").AssertSee("20 Februari 2030 · 19:15").AssertSee("Details verified by operator").
 		AssertSeeHTML("<dd>2</dd>").AssertDontSeeHTML("<script>unsafe()</script>")
 	c.Get("/?q=100%25&status=open&platform=instagram&category=" + category + "&label=" + second).AssertOK().AssertSee("Weekend draw 100%")
-	c.Get("/?q=100_").AssertOK().AssertSee("No matching giveaways")
-	c.Get("/?status=closed").AssertOK().AssertSee("No matching giveaways")
+	c.Get("/?q=100_").AssertOK().AssertSee("Tidak ada program yang cocok")
+	c.Get("/?status=closed").AssertOK().AssertSee("Tidak ada program yang cocok")
 	form.Set("source_url", "http://www.instagram.com/p/Synthetic01/?different=1#comment")
-	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("already saved")
+	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("sudah digunakan pada program lain")
 	form.Set("source_url", "https://www.instagram.com/p/Synthetic01/")
-	c.Get("/giveaways/1/edit").AssertOK().AssertSee("Edit giveaway").AssertSee("2030-02-20T19:15")
+	c.Get("/giveaways/1/edit").AssertOK().AssertSee("Ubah program").AssertSee("2030-02-20T19:15")
 	form.Set("revision", "1")
 	form.Set("status", "archived")
 	form.Set("title", "Archived draw")
 	form["labels[]"] = []string{second}
 	c.Post("/giveaways/1", form).AssertRedirect("/giveaways/1").AssertSee("Archived draw").AssertDontSee("Local pickup")
 	form.Set("status", "open")
-	c.Post("/giveaways/1", form).AssertStatus(http.StatusConflict).AssertSee("changed while you were editing")
+	c.Post("/giveaways/1", form).AssertStatus(http.StatusConflict).AssertSee("berubah saat Anda mengeditnya")
 	c.Get("/").AssertOK().AssertDontSee("Archived draw")
 	c.Get("/?status=archived").AssertOK().AssertSee("Archived draw")
 	c.Post("/taxonomy/labels/"+second, url.Values{"name": {"Reviewed"}}).AssertRedirect("/taxonomy")
@@ -135,15 +135,15 @@ func TestInvalidInputAndAtomicSave(t *testing.T) {
 	login(t, c)
 	form := url.Values{"title": {"Test"}, "source_url": {"javascript:alert(1)"}, "platform": {"instagram"}, "status": {"open"},
 		"starts_at": {"2030-05-01T16:00"}, "ends_at": {"2030-04-01T16:00"}, "time_zone": {"Asia/Jakarta"}}
-	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("valid HTTP or HTTPS").AssertSee("Deadline must be on or after the start")
+	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("HTTP atau HTTPS yang valid").AssertSee("Batas waktu tidak boleh mendahului waktu mulai")
 	form.Set("source_url", "https://example.test/raffle")
 	form.Del("ends_at")
 	form.Set("category", "5000")
-	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("no longer exists")
+	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("sudah tidak tersedia")
 	form.Del("category")
 	form.Set("labels[]", "5000")
-	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("no longer exists")
-	c.Get("/").AssertOK().AssertSee("No giveaways yet")
+	c.Post("/giveaways", form).AssertUnprocessable().AssertSee("sudah tidak tersedia")
+	c.Get("/").AssertOK().AssertSee("Belum ada program hadiah")
 }
 
 func TestExampleSeedCanBeRepeated(t *testing.T) {

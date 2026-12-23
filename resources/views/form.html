@@ -1,40 +1,40 @@
-{{template "app-head" "Giveaway editor"}}
+{{template "app-head" "Formulir program hadiah"}}
 <body>{{template "app-header" .}}
 <main class="container reading" id="main">
-  <a class="breadcrumb" href="{{if .ID}}/giveaways/{{.ID}}{{else}}/{{end}}">← {{if .ID}}Giveaway details{{else}}Catalogue{{end}}</a>
-  <div class="page-heading"><p class="eyebrow">Giveaway editor</p><h1>{{if .ID}}Edit giveaway{{else}}New giveaway{{end}}</h1><p>Only the title and source link are required. Leave unverified details blank.</p></div>
-  {{if .Problems}}<div class="alert" role="alert"><strong>Couldn’t save this giveaway</strong><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+  <a class="breadcrumb" href="{{if .ID}}/giveaways/{{.ID}}{{else}}/{{end}}">← {{if .ID}}Rincian program{{else}}Katalog{{end}}</a>
+  <div class="page-heading"><p class="eyebrow">Formulir program hadiah</p><h1>{{if .ID}}Ubah program{{else}}Tambah program{{end}}</h1><p>Hanya judul dan tautan sumber yang wajib diisi. Kosongkan rincian yang belum terverifikasi.</p></div>
+  {{if .Problems}}<div class="alert" role="alert"><strong>Program belum dapat disimpan</strong><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
   <form class="editor" method="post" action="/giveaways{{if .ID}}/{{.ID}}{{end}}">
     {{csrfField}}{{if .ID}}<input type="hidden" name="revision" value="{{.Input.Revision}}">{{end}}
-    <fieldset class="panel"><legend>01 · Overview</legend><div class="fields">
-      <label class="wide">Title<input required maxlength="160" name="title" value="{{.Input.Title}}" placeholder="e.g. Anniversary prize draw"></label>
-      <label>Organizer or account<input maxlength="160" name="organizer" value="{{.Input.Organizer}}" placeholder="Brand name or @handle"></label>
+    <fieldset class="panel"><legend>01 · Ikhtisar</legend><div class="fields">
+      <label class="wide">Judul<input required maxlength="160" name="title" value="{{.Input.Title}}" placeholder="Misalnya, undian ulang tahun"></label>
+      <label>Penyelenggara atau akun<input maxlength="160" name="organizer" value="{{.Input.Organizer}}" placeholder="Nama merek atau @namaakun"></label>
       <label>Platform<select name="platform" required>{{range .Platforms}}<option value="{{.Value}}" {{if eq .Value $.Input.Platform}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-      <label class="wide">Original post or source URL<input type="url" maxlength="2048" name="source_url" required value="{{.Input.SourceURL}}" placeholder="https://www.instagram.com/p/…/"></label>
+      <label class="wide">Tautan unggahan asli atau sumber<input type="url" maxlength="2048" name="source_url" required value="{{.Input.SourceURL}}" placeholder="https://www.instagram.com/p/…/"></label>
       <label>Status<select name="status" required>{{range .Statuses}}<option value="{{.Value}}" {{if eq .Value $.Input.Status}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-      <label>Category<select name="category"><option value="">Uncategorized</option>{{range .Categories}}<option value="{{.ID}}" {{if eq .ID $.CategoryID}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-      <div class="wide" role="group" aria-labelledby="labels-heading"><p id="labels-heading" class="field-label">Labels</p>{{if .Labels}}<div class="checkboxes">{{range .Labels}}<label><input type="checkbox" name="labels[]" value="{{.ID}}" {{if index $.Chosen .ID}}checked{{end}}> {{.Name}}</label>{{end}}</div>{{else}}<p class="hint">No labels yet. <a href="/taxonomy" target="_blank" rel="noopener">Manage categories & labels</a>.</p>{{end}}</div>
-      <label class="wide">Summary<textarea name="summary" rows="3" maxlength="4000" placeholder="Describe the giveaway in your own words">{{.Input.Summary}}</textarea></label>
+      <label>Kategori<select name="category"><option value="">Tanpa kategori</option>{{range .Categories}}<option value="{{.ID}}" {{if eq .ID $.CategoryID}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <div class="wide" role="group" aria-labelledby="labels-heading"><p id="labels-heading" class="field-label">Label</p>{{if .Labels}}<div class="checkboxes">{{range .Labels}}<label><input type="checkbox" name="labels[]" value="{{.ID}}" {{if index $.Chosen .ID}}checked{{end}}> {{.Name}}</label>{{end}}</div>{{else}}<p class="hint">Belum ada label. <a href="/taxonomy" target="_blank" rel="noopener">Kelola kategori dan label</a>.</p>{{end}}</div>
+      <label class="wide">Ringkasan<textarea name="summary" rows="3" maxlength="4000" placeholder="Jelaskan program ini dengan kata-kata Anda sendiri">{{.Input.Summary}}</textarea></label>
     </div></fieldset>
-    <fieldset class="panel"><legend>02 · Prizes and entry</legend><div class="fields">
-      <label class="wide">Prizes<textarea name="prizes" rows="3" maxlength="6000" placeholder="List each prize or tier on a separate line">{{.Input.Prizes}}</textarea></label>
-      <label>Stated prize value<input name="prize_value" maxlength="100" value="{{.Input.PrizeValue}}" placeholder="e.g. IDR 500,000"></label>
-      <label>Number of winners<input name="winner_count" type="number" min="1" max="1000000" value="{{.Input.WinnerCount}}"></label>
-      <label class="wide">Eligible region<input name="region" maxlength="160" value="{{.Input.Region}}" placeholder="e.g. Indonesia only"></label>
-      <label class="wide">Eligibility and restrictions<textarea name="eligibility" rows="3" maxlength="6000">{{.Input.Eligibility}}</textarea></label>
-      <label class="wide">How to enter<textarea name="entry_steps" rows="4" maxlength="8000" placeholder="Record the entry steps in order">{{.Input.EntrySteps}}</textarea></label>
-      <label class="wide">Official rules URL<input type="url" name="rules_url" maxlength="2048" value="{{.Input.RulesURL}}"></label>
+    <fieldset class="panel"><legend>02 · Hadiah dan cara ikut</legend><div class="fields">
+      <label class="wide">Hadiah<textarea name="prizes" rows="3" maxlength="6000" placeholder="Tulis setiap hadiah atau peringkat di baris terpisah">{{.Input.Prizes}}</textarea></label>
+      <label>Nilai hadiah yang disebutkan<input name="prize_value" maxlength="100" value="{{.Input.PrizeValue}}" placeholder="Misalnya, Rp500.000"></label>
+      <label>Jumlah pemenang<input name="winner_count" type="number" min="1" max="1000000" value="{{.Input.WinnerCount}}"></label>
+      <label class="wide">Wilayah yang memenuhi syarat<input name="region" maxlength="160" value="{{.Input.Region}}" placeholder="Misalnya, khusus Indonesia"></label>
+      <label class="wide">Syarat dan batasan peserta<textarea name="eligibility" rows="3" maxlength="6000">{{.Input.Eligibility}}</textarea></label>
+      <label class="wide">Cara ikut<textarea name="entry_steps" rows="4" maxlength="8000" placeholder="Tulis langkah pendaftaran secara berurutan">{{.Input.EntrySteps}}</textarea></label>
+      <label class="wide">Tautan aturan resmi<input type="url" name="rules_url" maxlength="2048" value="{{.Input.RulesURL}}"></label>
     </div></fieldset>
-    <fieldset class="panel"><legend>03 · Schedule and results</legend><div class="fields">
-      <label>Starts at<input type="datetime-local" name="starts_at" value="{{.Input.StartsAt}}"></label>
-      <label>Entry deadline<input type="datetime-local" name="ends_at" aria-describedby="deadline-hint" value="{{.Input.EndsAt}}"><span class="hint" id="deadline-hint">Required for Open giveaways to appear on team checklists.</span></label>
-      <label>Winner announcement<input type="datetime-local" name="announced_at" value="{{.Input.AnnouncedAt}}"></label>
-      <label>Time zone<input name="time_zone" maxlength="64" list="time-zones" value="{{.Input.TimeZone}}" aria-describedby="tz-hint"><span class="hint" id="tz-hint">Applies to all dates above.</span></label>
+    <fieldset class="panel"><legend>03 · Jadwal dan hasil</legend><div class="fields">
+      <label>Waktu mulai<input type="datetime-local" name="starts_at" value="{{.Input.StartsAt}}"></label>
+      <label>Batas waktu pendaftaran<input type="datetime-local" name="ends_at" aria-describedby="deadline-hint" value="{{.Input.EndsAt}}"><span class="hint" id="deadline-hint">Program berstatus Dibuka hanya muncul di daftar tugas jika ada batas waktu.</span></label>
+      <label>Pengumuman pemenang<input type="datetime-local" name="announced_at" value="{{.Input.AnnouncedAt}}"></label>
+      <label>Zona waktu<input name="time_zone" maxlength="64" list="time-zones" value="{{.Input.TimeZone}}" aria-describedby="tz-hint"><span class="hint" id="tz-hint">Berlaku untuk semua tanggal di atas.</span></label>
       <datalist id="time-zones"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option><option value="UTC">UTC</option></datalist>
-      <label class="wide">Results URL<input type="url" name="results_url" maxlength="2048" value="{{.Input.ResultsURL}}"></label>
-      <label class="wide">Winner or result details<textarea name="winner_details" rows="3" maxlength="4000" placeholder="Use public handles only; don’t store private contact details">{{.Input.WinnerDetails}}</textarea></label>
-      <label class="wide">Internal notes<textarea name="notes" rows="4" maxlength="8000" placeholder="What’s confirmed, missing, or still needs review?">{{.Input.Notes}}</textarea></label>
+      <label class="wide">Tautan hasil<input type="url" name="results_url" maxlength="2048" value="{{.Input.ResultsURL}}"></label>
+      <label class="wide">Rincian hasil atau pemenang<textarea name="winner_details" rows="3" maxlength="4000" placeholder="Gunakan nama akun publik saja. Jangan simpan informasi kontak pribadi.">{{.Input.WinnerDetails}}</textarea></label>
+      <label class="wide">Catatan internal<textarea name="notes" rows="4" maxlength="8000" placeholder="Apa yang sudah pasti, belum diketahui, atau perlu diperiksa?">{{.Input.Notes}}</textarea></label>
     </div></fieldset>
-    <div class="form-actions"><a class="button secondary" href="{{if .ID}}/giveaways/{{.ID}}{{else}}/{{end}}">Cancel</a><button class="button primary" type="submit">Save giveaway</button></div>
+    <div class="form-actions"><a class="button secondary" href="{{if .ID}}/giveaways/{{.ID}}{{else}}/{{end}}">Batal</a><button class="button primary" type="submit">Simpan program</button></div>
   </form>
 </main>{{template "app-foot"}}

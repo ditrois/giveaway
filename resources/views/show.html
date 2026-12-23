@@ -1,19 +1,19 @@
 {{template "app-head" .Giveaway.Title}}
 <body>{{template "app-header" .}}
 <main class="container reading" id="main">
-  <a class="breadcrumb" href="/">← Catalogue</a>
+  <a class="breadcrumb" href="/">← Katalog</a>
   {{$g := .Giveaway}}
-  <div class="hero detail-hero"><div><div class="card-top"><span class="status {{$g.Status}}">{{$g.StatusName}}</span><span class="meta">{{$g.PlatformName}}</span></div><h1>{{$g.Title}}</h1><p>{{if $g.Organizer}}{{$g.Organizer}}{{else}}Organizer not recorded{{end}}</p></div><a class="button primary" href="/giveaways/{{$g.ID}}/edit">Edit giveaway</a></div>
-  {{if and .PastDeadline (eq $g.Status "open")}}<p class="alert" role="status">The recorded deadline has passed. Review the status against the source.</p>{{end}}
+  <div class="hero detail-hero"><div><div class="card-top"><span class="status {{$g.Status}}">{{$g.StatusName}}</span><span class="meta">{{$g.PlatformName}}</span></div><h1>{{$g.Title}}</h1><p>{{if $g.Organizer}}{{$g.Organizer}}{{else}}Penyelenggara belum dicatat{{end}}</p></div><a class="button primary" href="/giveaways/{{$g.ID}}/edit">Ubah program</a></div>
+  {{if and .PastDeadline (eq $g.Status "open")}}<p class="alert" role="status">Batas waktu sudah lewat. Periksa kembali statusnya di sumber asli.</p>{{end}}
   {{if or $g.Category $g.Labels}}<ul class="tags detail-tags">{{if $g.Category}}<li class="category">{{$g.Category}}</li>{{end}}{{range $g.Labels}}<li>{{.Name}}</li>{{end}}</ul>{{end}}
   <div class="detail-grid">
-    <section class="panel detail"><h2>Overview</h2>{{if $g.Summary}}<p class="prose">{{$g.Summary}}</p>{{else}}<p class="meta">No summary recorded.</p>{{end}}
-      <div class="source-links"><a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{$g.SourceURL}}">Open original source ↗</a>{{if $g.RulesURL}}<a rel="noreferrer noopener" target="_blank" href="{{$g.RulesURL}}">Official rules ↗</a>{{end}}</div>
+    <section class="panel detail"><h2>Ikhtisar</h2>{{if $g.Summary}}<p class="prose">{{$g.Summary}}</p>{{else}}<p class="meta">Ringkasan belum dicatat.</p>{{end}}
+      <div class="source-links"><a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{$g.SourceURL}}">Buka sumber asli ↗</a>{{if $g.RulesURL}}<a rel="noreferrer noopener" target="_blank" href="{{$g.RulesURL}}">Aturan resmi ↗</a>{{end}}</div>
     </section>
-    <section class="panel detail"><h2>Schedule</h2><dl><dt>Time zone</dt><dd>{{$g.TimeZone}}</dd><dt>Starts</dt><dd>{{if $g.StartsAt}}{{$g.StartsAt}}{{else}}Not recorded{{end}}</dd><dt>Deadline</dt><dd>{{$g.Deadline}}</dd><dt>Winner announcement</dt><dd>{{if $g.AnnouncedAt}}{{$g.AnnouncedAt}}{{else}}Not recorded{{end}}</dd></dl></section>
-    <section class="panel detail"><h2>Prizes</h2>{{if $g.Prizes}}<p class="prose">{{$g.Prizes}}</p>{{else}}<p class="meta">No prizes recorded.</p>{{end}}{{if or $g.PrizeValue $g.WinnerCount}}<dl>{{if $g.PrizeValue}}<dt>Stated value</dt><dd>{{$g.PrizeValue}}</dd>{{end}}{{if $g.WinnerCount}}<dt>Winners</dt><dd>{{$g.Winners}}</dd>{{end}}</dl>{{end}}</section>
-    <section class="panel detail"><h2>Entry & eligibility</h2>{{if $g.Region}}<p><strong>Region:</strong> {{$g.Region}}</p>{{end}}{{if $g.Eligibility}}<p class="prose">{{$g.Eligibility}}</p>{{end}}{{if $g.EntrySteps}}<h3>How to enter</h3><p class="prose">{{$g.EntrySteps}}</p>{{end}}{{if not (or $g.Region $g.Eligibility $g.EntrySteps)}}<p class="meta">No entry rules recorded.</p>{{end}}</section>
-    <section class="panel detail"><h2>Results</h2>{{if $g.WinnerDetails}}<p class="prose">{{$g.WinnerDetails}}</p>{{end}}{{if $g.ResultsURL}}<p><a rel="noreferrer noopener" target="_blank" href="{{$g.ResultsURL}}">Open results ↗</a></p>{{end}}{{if not (or $g.WinnerDetails $g.ResultsURL)}}<p class="meta">No results recorded.</p>{{end}}</section>
-    <section class="panel detail"><h2>Internal notes</h2>{{if $g.Notes}}<p class="prose">{{$g.Notes}}</p>{{else}}<p class="meta">No notes recorded.</p>{{end}}</section>
+    <section class="panel detail"><h2>Jadwal</h2><dl><dt>Zona waktu</dt><dd>{{$g.TimeZone}}</dd><dt>Mulai</dt><dd>{{if $g.StartsAt}}{{$g.StartsDisplay}}{{else}}Belum dicatat{{end}}</dd><dt>Batas waktu</dt><dd>{{$g.Deadline}}</dd><dt>Pengumuman pemenang</dt><dd>{{if $g.AnnouncedAt}}{{$g.AnnouncementDisplay}}{{else}}Belum dicatat{{end}}</dd></dl></section>
+    <section class="panel detail"><h2>Hadiah</h2>{{if $g.Prizes}}<p class="prose">{{$g.Prizes}}</p>{{else}}<p class="meta">Hadiah belum dicatat.</p>{{end}}{{if or $g.PrizeValue $g.WinnerCount}}<dl>{{if $g.PrizeValue}}<dt>Nilai hadiah</dt><dd>{{$g.PrizeValue}}</dd>{{end}}{{if $g.WinnerCount}}<dt>Jumlah pemenang</dt><dd>{{$g.Winners}}</dd>{{end}}</dl>{{end}}</section>
+    <section class="panel detail"><h2>Syarat dan cara ikut</h2>{{if $g.Region}}<p><strong>Wilayah:</strong> {{$g.Region}}</p>{{end}}{{if $g.Eligibility}}<p class="prose">{{$g.Eligibility}}</p>{{end}}{{if $g.EntrySteps}}<h3>Cara ikut</h3><p class="prose">{{$g.EntrySteps}}</p>{{end}}{{if not (or $g.Region $g.Eligibility $g.EntrySteps)}}<p class="meta">Cara ikut belum dicatat.</p>{{end}}</section>
+    <section class="panel detail"><h2>Hasil</h2>{{if $g.WinnerDetails}}<p class="prose">{{$g.WinnerDetails}}</p>{{end}}{{if $g.ResultsURL}}<p><a rel="noreferrer noopener" target="_blank" href="{{$g.ResultsURL}}">Lihat hasil ↗</a></p>{{end}}{{if not (or $g.WinnerDetails $g.ResultsURL)}}<p class="meta">Hasil belum dicatat.</p>{{end}}</section>
+    <section class="panel detail"><h2>Catatan internal</h2>{{if $g.Notes}}<p class="prose">{{$g.Notes}}</p>{{else}}<p class="meta">Belum ada catatan.</p>{{end}}</section>
   </div>
 </main>{{template "app-foot"}}

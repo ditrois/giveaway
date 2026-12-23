@@ -9,7 +9,7 @@ import (
 	"go.laravel.com/db"
 )
 
-var ErrInactiveGiveaway = errors.New("This giveaway is no longer on your active task list.")
+var ErrInactiveGiveaway = errors.New("Program ini sudah tidak ada di daftar tugas aktif Anda.")
 
 const activeWindow = `g.status='open' AND g.deadline_unix>? AND (g.starts_at='' OR g.starts_unix<=?)`
 

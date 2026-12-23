@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 type Taxon struct {
 	ID   int64
@@ -41,11 +44,11 @@ type Giveaway struct {
 type Option struct{ Value, Name string }
 
 func Statuses() []Option {
-	return []Option{{"draft", "Draft"}, {"upcoming", "Upcoming"}, {"open", "Open"}, {"closed", "Closed"}, {"announced", "Winners announced"}, {"cancelled", "Cancelled"}, {"archived", "Archived"}}
+	return []Option{{"draft", "Draf"}, {"upcoming", "Segera dibuka"}, {"open", "Dibuka"}, {"closed", "Ditutup"}, {"announced", "Pemenang diumumkan"}, {"cancelled", "Dibatalkan"}, {"archived", "Diarsipkan"}}
 }
 
 func Platforms() []Option {
-	return []Option{{"instagram", "Instagram"}, {"tiktok", "TikTok"}, {"facebook", "Facebook"}, {"youtube", "YouTube"}, {"x", "X"}, {"website", "Website"}, {"other", "Other"}}
+	return []Option{{"instagram", "Instagram"}, {"tiktok", "TikTok"}, {"facebook", "Facebook"}, {"youtube", "YouTube"}, {"x", "X"}, {"website", "Situs web"}, {"other", "Lainnya"}}
 }
 
 func (g Giveaway) StatusName() string {
@@ -68,13 +71,21 @@ func (g Giveaway) PlatformName() string {
 
 func (g Giveaway) Deadline() string {
 	if g.EndsAt == "" {
-		return "No deadline recorded"
+		return "Batas waktu belum dicatat"
 	}
-	t, err := time.Parse("2006-01-02T15:04", g.EndsAt)
+	return displayDate(g.EndsAt)
+}
+
+func (g Giveaway) StartsDisplay() string       { return displayDate(g.StartsAt) }
+func (g Giveaway) AnnouncementDisplay() string { return displayDate(g.AnnouncedAt) }
+
+func displayDate(value string) string {
+	t, err := time.Parse("2006-01-02T15:04", value)
 	if err != nil {
-		return g.EndsAt
+		return value
 	}
-	return t.Format("2 Jan 2006 · 15:04")
+	months := [...]string{"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+	return fmt.Sprintf("%d %s %d · %s", t.Day(), months[t.Month()-1], t.Year(), t.Format("15:04"))
 }
 
 func (g Giveaway) Winners() int64 {

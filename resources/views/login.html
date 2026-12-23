@@ -1,15 +1,15 @@
-{{template "app-head" "Sign in"}}
+{{template "app-head" "Masuk"}}
 <body class="login-body">
 <main class="login-wrap" id="main">
-  <div class="login-brand"><span class="brand-icon" aria-hidden="true">✳</span> Giveaway</div>
+  <div class="login-brand"><span class="brand-icon" aria-hidden="true">✳</span> Bagi Hadiah</div>
   <section class="panel login-panel" aria-labelledby="login-title">
-    <p class="eyebrow">Private workspace</p><h1 id="login-title">Sign in</h1><p>Choose your name to open your giveaway checklist.</p>
+    <p class="eyebrow">Ruang kerja privat</p><h1 id="login-title">Masuk</h1><p>Pilih nama untuk membuka daftar tugas Anda.</p>
     <form method="post" action="/login">
       {{csrfField}}
       {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
-      <label>Sign in as<select name="member" autocomplete="username" required><option value="">Choose your name</option>{{range .Members}}<option value="{{.ID}}" {{if eq .ID $.Selected}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-      <label>Shared password<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
-      <button class="button primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      <label>Masuk sebagai<select name="member" autocomplete="username" required><option value="">Pilih nama Anda</option>{{range .Members}}<option value="{{.ID}}" {{if eq .ID $.Selected}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <label>Kata sandi bersama<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <button class="button primary" type="submit">Masuk <span aria-hidden="true">→</span></button>
     </form>
   </section>
 </main>

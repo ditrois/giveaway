@@ -14,6 +14,7 @@ import (
 )
 
 func Assets(route *routing.Router, _ *config.Config) {
+	route.Get("/up", func(*web.Request) *web.Response { return web.Text("Sistem aktif") })
 	route.Get("/assets/app.css", func(*web.Request) *web.Response {
 		return web.Text(resources.CSS).WithHeader("Content-Type", "text/css; charset=utf-8").WithHeader("Cache-Control", "public, max-age=3600")
 	})

@@ -16,10 +16,11 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
-		Routes: laravel.Routes{Bare: routes.Assets, Web: routes.Web, Health: "/up"},
+		Routes: laravel.Routes{Bare: routes.Assets, Web: routes.Web},
 		Views:  resources.Views, Drivers: []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
 		Seeders:    seeders.All,
+		Errors:     web.Errors{Render: renderError},
 		Register:   workspace.ValidateConfiguration,
 		Services:   laravel.BuildServices(workspace.NewAccess),
 		Configure: func(cfg *config.Config, _ *config.Env) {
@@ -43,6 +44,7 @@ func privateResponse(r *web.Request, next web.Next) *web.Response {
 
 func securityHeaders(r *web.Request, next web.Next) *web.Response {
 	return next(r).
+		WithHeader("Content-Language", "id").
 		WithHeader("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'").
 		WithHeader("Referrer-Policy", "no-referrer").
 		WithHeader("X-Robots-Tag", "noindex, nofollow")
