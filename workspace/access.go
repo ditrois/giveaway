@@ -33,13 +33,15 @@ func Lookup(id string) Member {
 }
 
 type Access struct {
-	digest  [sha256.Size]byte
-	enabled bool
+	digest     [sha256.Size]byte
+	enabled    bool
+	writerLock string
+	production bool
 }
 
-func NewAccess(env *config.Env, _ *laravel.App) Access {
+func NewAccess(env *config.Env, app *laravel.App) Access {
 	password := env.String(PasswordKey, "")
-	return Access{digest: sha256.Sum256([]byte(password)), enabled: password != ""}
+	return Access{digest: sha256.Sum256([]byte(password)), enabled: password != "", writerLock: env.String("GIVEAWAY_WRITER_LOCK", ""), production: app.Config().App.Env == config.Production}
 }
 
 func ValidateConfiguration(app *laravel.Registrar) error {

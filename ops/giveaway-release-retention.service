@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep Giveaway current release plus two verified rollbacks
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/giveaway-release-retention.py --apply
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/giveaway-production/releases /srv/giveaway-production/incoming /srv/giveaway-production/deployments
