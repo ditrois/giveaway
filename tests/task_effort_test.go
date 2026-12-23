@@ -42,9 +42,10 @@ func TestTaskFilterTabsShowOnlyTheSelectedGroup(t *testing.T) {
 		c.Post("/giveaways", url.Values{"title": {fixture.title}, "source_url": {"https://example.test/" + url.PathEscape(fixture.title)},
 			"platform": {"instagram"}, "status": {"open"}, "task_effort": {fixture.effort}, "ends_at": {"2030-02-09T12:00"}, "time_zone": {"UTC"}}).AssertSee(fixture.title)
 	}
-	c.Get("/tasks?effort=all").AssertOK().AssertSeeHTML(`href="/tasks?effort=all" aria-current="page">Semua`).
+	c.Get("/tasks?effort=all").AssertOK().AssertSeeHTML(`href="/tasks?effort=all" aria-current="page">Semua (3)</a>`).
 		AssertSee("Program ringkas").AssertSee("Program cerita").AssertSee("Program belum dinilai")
 	c.Get("/tasks").AssertOK().AssertSeeHTML(`href="/tasks?effort=basic" aria-current="page"`).
+		AssertSee("Follow, like & komen (1)").AssertSee("Perlu unggah Story (1)").AssertSee("Perlu buat video (0)").
 		AssertSee("Program ringkas").AssertDontSee("Program cerita").AssertDontSee("Program belum dinilai")
 	c.Get("/tasks?effort=basic").AssertOK().AssertSeeHTML(`href="/tasks?effort=basic" aria-current="page"`).
 		AssertSeeHTML(`action="/tasks/1?effort=basic"`).AssertSee("Program ringkas").AssertDontSee("Program cerita").AssertDontSee("Program belum dinilai")
@@ -55,7 +56,7 @@ func TestTaskFilterTabsShowOnlyTheSelectedGroup(t *testing.T) {
 	c.Get("/tasks?effort=unknown").AssertOK().AssertSeeHTML(`href="/tasks?effort=basic" aria-current="page"`).
 		AssertSee("Program ringkas").AssertDontSee("Program cerita")
 	c.Post("/tasks/1?effort=basic", url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=basic").
-		AssertSee("Semua tugas aktif untuk jenis ini sudah selesai").AssertSee("Batalkan selesai").AssertDontSee("Program cerita")
+		AssertSee("Follow, like & komen (1)").AssertSee("Semua tugas aktif untuk jenis ini sudah selesai").AssertSee("Batalkan selesai").AssertDontSee("Program cerita")
 	c.Post("/tasks/1?effort=basic", url.Values{"state": {"pending"}}).AssertRedirect("/tasks?effort=basic").
 		AssertSee("Program ringkas").AssertDontSee("Batalkan selesai")
 	c.Get("/tasks?effort=all").AssertOK().AssertSee("Program ringkas").AssertSee("Program cerita")

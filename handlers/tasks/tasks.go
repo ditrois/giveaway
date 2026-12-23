@@ -32,6 +32,7 @@ type TaskCard struct {
 type Tab struct {
 	Name, URL string
 	Selected  bool
+	Count     int
 }
 
 const (
@@ -75,9 +76,11 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	}
 	filter := effortFilter(r)
 	p := Page{Name: member.Name, Problem: problem, Filtered: filter != allFilter,
-		Tabs: []Tab{{Name: "Semua", URL: filterURL(allFilter), Selected: filter == allFilter}}}
+		Tabs: []Tab{{Name: "Semua", URL: filterURL(allFilter), Selected: filter == allFilter, Count: len(list)}}}
+	counts := make(map[string]int)
 	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
 	for _, task := range list {
+		counts[task.TaskEffort]++
 		if filter != allFilter && filter != filterKey(task.TaskEffort) {
 			continue
 		}
@@ -92,7 +95,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	}
 	for _, effort := range models.TaskEfforts() {
 		key := filterKey(effort.Value)
-		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: filterURL(key), Selected: key == filter})
+		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: filterURL(key), Selected: key == filter, Count: counts[effort.Value]})
 		if list := pending[effort.Value]; len(list) > 0 {
 			p.Pending = append(p.Pending, Group{Name: effort.Name, Tasks: list})
 		}
