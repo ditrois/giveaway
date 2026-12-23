@@ -1,0 +1,30 @@
+{{template "app-head" "Catalogue"}}
+<body>{{template "app-header" .}}
+<main class="container" id="main">
+  <section class="hero">
+    <div><p class="eyebrow"><span class="accent-dot"></span> Team catalogue</p><h1>Giveaway tracker</h1><p>Keep prizes, entry rules, deadlines, and results in one place.</p></div>
+    <a class="button primary" href="/giveaways/new"><span aria-hidden="true">＋</span> New giveaway</a>
+  </section>
+  <form class="filters panel" method="get" action="/" aria-label="Filter giveaways">
+    <label class="search">Search<input type="search" name="q" maxlength="160" placeholder="Title, organizer, prize, or link" value="{{.Filters.Q}}"></label>
+    <label>Status<select name="status"><option value="">All except archived</option>{{range .Statuses}}<option value="{{.Value}}" {{if eq .Value $.Filters.Status}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <label>Platform<select name="platform"><option value="">Any platform</option>{{range .Platforms}}<option value="{{.Value}}" {{if eq .Value $.Filters.Platform}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <label>Category<select name="category"><option value="0">Any category</option>{{range .Categories}}<option value="{{.ID}}" {{if eq .ID $.Filters.Category}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <label>Label<select name="label"><option value="0">Any label</option>{{range .Labels}}<option value="{{.ID}}" {{if eq .ID $.Filters.Label}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <button type="submit" class="button secondary">Apply</button>
+  </form>
+  <section aria-labelledby="results-title">
+    <div class="results-heading"><h2 id="results-title">{{if .HasFilters}}Filtered giveaways{{else}}Giveaways{{end}}</h2>{{if .HasFilters}}<a href="/">Clear filters</a>{{end}}</div>
+    {{if .Rows}}<div class="cards">
+      {{range .Rows}}<article class="card panel">
+        <div class="card-top"><span class="status {{.Status}}">{{.StatusName}}</span><span class="meta">{{.PlatformName}}</span></div>
+        <h3><a href="/giveaways/{{.ID}}">{{.Title}}</a></h3>
+        <p class="meta">{{if .Organizer}}{{.Organizer}}{{else}}Organizer not recorded{{end}}</p>
+        {{if .Prizes}}<p class="prize-preview">{{.Prizes}}</p>{{end}}
+        {{if or .Category .Labels}}<ul class="tags">{{if .Category}}<li class="category">{{.Category}}</li>{{end}}{{range .Labels}}<li>{{.Name}}</li>{{end}}</ul>{{end}}
+        <div class="card-foot"><span>{{.Deadline}}{{if .EndsAt}} <span class="timezone">{{.TimeZone}}</span>{{end}}</span><a aria-label="Open {{.Title}}" href="/giveaways/{{.ID}}">View <span aria-hidden="true">↗</span></a></div>
+      </article>{{end}}
+    </div>{{else}}<div class="empty panel"><span class="brand-icon" aria-hidden="true">✳</span><h3>{{if .HasFilters}}No matching giveaways{{else if .Previous}}No more giveaways on this page{{else}}No giveaways yet{{end}}</h3><p>{{if .HasFilters}}Try removing a filter or searching for another term.{{else if .Previous}}Use the previous page to return to the catalogue.{{else}}Start with a title and a link to the original post. You can fill in the details later.{{end}}</p>{{if not (or .HasFilters .Previous)}}<a class="button primary" href="/giveaways/new">Add a giveaway</a>{{end}}</div>{{end}}
+    {{if or .Previous .Next}}<nav class="pagination" aria-label="Catalogue pages">{{if .Previous}}<a class="button secondary" href="{{.Previous}}">← Previous</a>{{end}}<span>Page {{.Filters.Page}}</span>{{if .Next}}<a class="button secondary" href="{{.Next}}">Next →</a>{{end}}</nav>{{end}}
+  </section>
+</main>{{template "app-foot"}}

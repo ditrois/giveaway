@@ -1,0 +1,63 @@
+package migrations
+
+import (
+	"context"
+	"go.laravel.com/cache"
+	"go.laravel.com/db"
+	"go.laravel.com/schema"
+	"go.laravel.com/session"
+)
+
+var All = []db.Migration{
+	{Name: "0001_01_01_000001_create_users", Run: users},
+	{Name: "0001_01_01_000002_create_sessions", Run: session.CreateTable},
+	{Name: "0001_01_01_000003_create_cache", Run: cache.CreateTables},
+	{Name: "0001_01_01_000004_create_catalogue", Run: catalogue},
+}
+
+func users(ctx context.Context) error {
+	return schema.Create(ctx, "users", func(t *schema.Blueprint) {
+		t.ID()
+		t.String("name")
+		t.String("email").Unique()
+		t.String("password")
+		t.RememberToken()
+		t.Timestamps()
+	})
+}
+
+func catalogue(ctx context.Context) error {
+	for _, query := range []string{
+		`CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE)`,
+		`CREATE TABLE labels (id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE)`,
+		`CREATE TABLE giveaways (
+			id INTEGER PRIMARY KEY, revision INTEGER NOT NULL DEFAULT 1,
+			title TEXT NOT NULL, organizer TEXT NOT NULL, source_url TEXT NOT NULL UNIQUE,
+			platform TEXT NOT NULL CHECK(platform IN ('instagram','tiktok','facebook','youtube','x','website','other')),
+			status TEXT NOT NULL CHECK(status IN ('draft','upcoming','open','closed','announced','cancelled','archived')),
+			category_id INTEGER REFERENCES categories(id),
+			summary TEXT NOT NULL, prizes TEXT NOT NULL, prize_value TEXT NOT NULL,
+			winner_count INTEGER CHECK(winner_count > 0), eligibility TEXT NOT NULL, region TEXT NOT NULL, entry_steps TEXT NOT NULL,
+			starts_at TEXT NOT NULL, ends_at TEXT NOT NULL, announced_at TEXT NOT NULL, time_zone TEXT NOT NULL,
+			deadline_unix INTEGER, rules_url TEXT NOT NULL, results_url TEXT NOT NULL, winner_details TEXT NOT NULL, notes TEXT NOT NULL,
+			created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL
+		)`,
+		`CREATE TABLE giveaway_labels (
+			giveaway_id INTEGER NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
+			label_id INTEGER NOT NULL REFERENCES labels(id), PRIMARY KEY(giveaway_id, label_id)
+		)`,
+		`CREATE INDEX giveaways_status ON giveaways(status, deadline_unix)`,
+		`CREATE INDEX giveaways_category ON giveaways(category_id)`,
+		`CREATE INDEX giveaway_labels_label ON giveaway_labels(label_id, giveaway_id)`,
+	} {
+		if _, err := db.Exec(ctx, query); err != nil {
+			return err
+		}
+	}
+	for _, name := range []string{"Cash & vouchers", "Electronics", "Fashion & beauty", "Food & drink", "Home & lifestyle", "Travel & experiences", "Other"} {
+		if _, err := db.Exec(ctx, `INSERT INTO categories (name, name_key) VALUES (?, lower(?))`, name, name); err != nil {
+			return err
+		}
+	}
+	return nil
+}

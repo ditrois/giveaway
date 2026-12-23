@@ -1,0 +1,17 @@
+{{template "app-head" "Categories and labels"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <a class="breadcrumb" href="/">← Catalogue</a>
+  <div class="page-heading"><p class="eyebrow">Workspace settings</p><h1>Categories & labels</h1><p>Give each giveaway one main category and as many relevant labels as it needs, up to 20.</p></div>
+  {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
+  <div class="detail-grid">
+    <section class="panel detail"><h2>Categories</h2><p class="meta">Group giveaways by their main prize or theme.</p>
+      <form class="inline-form" method="post" action="/taxonomy/categories">{{csrfField}}<label>New category<input name="name" required maxlength="50" placeholder="e.g. Books"></label><button type="submit" class="button primary">Add</button></form>
+      <ul class="taxa-list">{{range .Categories}}<li><form class="inline-form" method="post" action="/taxonomy/categories/{{.ID}}">{{csrfField}}<label class="sr-only" for="category-{{.ID}}">Rename {{.Name}}</label><input id="category-{{.ID}}" name="name" required maxlength="50" value="{{.Name}}"><button type="submit" class="button secondary">Rename</button></form></li>{{end}}</ul>
+    </section>
+    <section class="panel detail"><h2>Labels</h2><p class="meta">Add cross-cutting tags like “Local pickup” or “Needs review”.</p>
+      <form class="inline-form" method="post" action="/taxonomy/labels">{{csrfField}}<label>New label<input name="name" required maxlength="50" placeholder="e.g. Local pickup"></label><button type="submit" class="button primary">Add</button></form>
+      {{if .Labels}}<ul class="taxa-list">{{range .Labels}}<li><form class="inline-form" method="post" action="/taxonomy/labels/{{.ID}}">{{csrfField}}<label class="sr-only" for="label-{{.ID}}">Rename {{.Name}}</label><input id="label-{{.ID}}" name="name" required maxlength="50" value="{{.Name}}"><button type="submit" class="button secondary">Rename</button></form></li>{{end}}</ul>{{else}}<p class="hint">No labels yet.</p>{{end}}
+    </section>
+  </div>
+</main>{{template "app-foot"}}

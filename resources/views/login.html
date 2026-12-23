@@ -1,0 +1,17 @@
+{{template "app-head" "Sign in"}}
+<body class="login-body">
+<main class="login-wrap" id="main">
+  <div class="login-brand"><span class="brand-icon" aria-hidden="true">✳</span> Giveaway</div>
+  <section class="panel login-panel" aria-labelledby="login-title">
+    <p class="eyebrow">Private workspace</p><h1 id="login-title">Sign in</h1><p>Use your team account to open the giveaway catalogue.</p>
+    <form method="post" action="/login">
+      {{csrfField}}
+      {{with error "email"}}<p class="alert" role="alert">{{.}}</p>{{end}}
+      {{with error "password"}}<p class="alert" role="alert">{{.}}</p>{{end}}
+      <label>Email<input name="email" type="email" autocomplete="username" maxlength="254" value="{{old "email" ""}}" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+      <button class="button primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+</main>
+</body></html>
