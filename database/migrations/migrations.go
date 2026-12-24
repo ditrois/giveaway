@@ -19,6 +19,12 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000008_add_task_effort", Run: taskEffort},
 	{Name: "0001_01_01_000009_add_account_task_exclusions", Run: accountTaskExclusions},
 	{Name: "0001_01_01_000010_add_giveaway_soft_deletes", Run: giveawaySoftDeletes},
+	{Name: "0001_01_01_000011_create_link_inbox", Run: linkInbox},
+}
+
+func linkInbox(ctx context.Context) error {
+	_, err := db.Exec(ctx, `CREATE TABLE link_inbox (id INTEGER PRIMARY KEY, source_url TEXT NOT NULL UNIQUE, added_by TEXT NOT NULL, created_at INTEGER NOT NULL)`)
+	return err
 }
 
 func giveawaySoftDeletes(ctx context.Context) error {

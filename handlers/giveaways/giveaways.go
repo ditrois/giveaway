@@ -20,7 +20,7 @@ type IndexPage struct {
 	Filters             actions.Filters
 	Rows                []models.Giveaway
 	Statuses, Platforms []models.Option
-	Previous, Next      string
+	Pages               models.Pagination
 	HasFilters          bool
 	CanManage           bool
 }
@@ -61,7 +61,7 @@ func Index(r *web.Request) *web.Response {
 	if f.Page == 0 {
 		f.Page = 1
 	}
-	rows, more, err := actions.List(r, f)
+	rows, total, err := actions.List(r, f)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -71,12 +71,7 @@ func Index(r *web.Request) *web.Response {
 	}
 	p := IndexPage{CanManage: workspace.Current(r).CanManageGiveaways(), Taxonomy: taxa, Filters: f, Rows: rows, Statuses: models.Statuses(), Platforms: models.Platforms(),
 		HasFilters: f.Q != "" || f.Status != "" || f.Platform != "" || f.Category != 0 || f.Label != 0}
-	if f.Page > 1 {
-		p.Previous = pageURL(f, f.Page-1)
-	}
-	if more {
-		p.Next = pageURL(f, f.Page+1)
-	}
+	p.Pages = models.NewPagination("Halaman katalog", f.Page, total, func(page int) string { return pageURL(f, page) })
 	return web.View("index", p)
 }
 
@@ -93,7 +88,16 @@ func Show(r *web.Request) *web.Response {
 }
 
 func Create(r *web.Request) *web.Response {
-	return form(r, 0, actions.Input{Status: "draft", Platform: "instagram", TimeZone: "Asia/Jakarta"}, nil, http.StatusOK)
+	f := actions.Input{Status: "draft", Platform: "instagram", TimeZone: "Asia/Jakarta"}
+	if raw := r.URL.Query().Get("source_url"); len(raw) <= 2048 {
+		if normalized, err := actions.NormalizeURL(raw); err == nil {
+			f.SourceURL = normalized
+			if !strings.HasPrefix(normalized, "https://www.instagram.com/") {
+				f.Platform = "website"
+			}
+		}
+	}
+	return form(r, 0, f, nil, http.StatusOK)
 }
 
 func Store(r *web.Request) *web.Response { return save(r, 0) }

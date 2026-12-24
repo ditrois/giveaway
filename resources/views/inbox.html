@@ -1,0 +1,18 @@
+{{template "app-head" "Kotak tautan"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <section class="hero"><div><p class="eyebrow">Kotak masuk tim</p><h1>Kotak tautan</h1><p>Simpan tautan unggahan sekarang, periksa dan lengkapi program nanti. Tautan yang sama dilewati otomatis.</p></div></section>
+  <form class="panel" method="post" action="/tautan">{{csrfField}}
+    <label>Tautan unggahan (satu per baris)<textarea name="links" rows="5" required placeholder="https://www.instagram.com/p/.../">{{.Input}}</textarea></label>
+    <button class="button primary" type="submit">Simpan tautan</button>
+  </form>
+  {{if .Message}}<p role="status">{{.Message}}</p>{{end}}
+  {{range .Problems}}<p class="alert" role="alert">{{.}}</p>{{end}}
+  <section><h2>Daftar tautan terbaru</h2>
+    {{range .Items}}<article class="panel card"><p><a href="{{.SourceURL}}" target="_blank" rel="noopener noreferrer">{{.SourceURL}}</a></p>
+      <p class="meta">Ditambahkan oleh {{.AddedBy}} · {{.Date}} WIB</p>
+      {{if .GiveawayID}}<a href="/giveaways/{{.GiveawayID}}">Sudah masuk katalog ↗</a>{{else}}<span class="status upcoming">Menunggu pemeriksaan</span> <a href="{{.ReviewURL}}">Lengkapi program →</a>{{end}}
+    </article>{{else}}<p>Belum ada tautan.</p>{{end}}
+    {{template "pagination" .Pages}}
+  </section>
+</main>{{template "app-foot"}}

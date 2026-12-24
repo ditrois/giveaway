@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/ditrois/giveaway/handlers/accounts"
 	"github.com/ditrois/giveaway/handlers/giveaways"
+	"github.com/ditrois/giveaway/handlers/inbox"
 	"github.com/ditrois/giveaway/handlers/sessions"
 	"github.com/ditrois/giveaway/handlers/tasks"
 	"github.com/ditrois/giveaway/handlers/taxonomy"
@@ -15,6 +16,9 @@ import (
 )
 
 func Assets(route *routing.Router, _ *config.Config) {
+	route.Get("/assets/tasks.js", func(*web.Request) *web.Response {
+		return web.Text(resources.TasksJS).WithHeader("Content-Type", "text/javascript; charset=utf-8")
+	})
 	route.Get("/.well-known/giveaway-release", workspace.ReleaseIdentity)
 	route.Get("/up", func(*web.Request) *web.Response { return web.Text("Sistem aktif") })
 	route.Get("/assets/app.css", func(*web.Request) *web.Response {
@@ -29,6 +33,8 @@ func Web(route *routing.Router, _ *config.Config) {
 	team := route.Middleware(web.MiddlewareFunc(workspace.RequireMember))
 	team.Get("/", giveaways.Index).Name("dashboard")
 	team.Get("/tasks", tasks.Index)
+	team.Get("/tautan", inbox.Index)
+	team.Post("/tautan", inbox.Store)
 	team.Post("/tasks/{giveaway}", tasks.Update)
 	team.Get("/settings/accounts", accounts.Index)
 	team.Post("/settings/accounts", accounts.Store)

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 
 	"github.com/ditrois/giveaway/actions"
 	"github.com/ditrois/giveaway/models"
@@ -15,6 +16,8 @@ type Page struct {
 	Name, Problem           string
 	Pending, Done           []Group
 	PendingCount, DoneCount int
+	PendingPages, DonePages models.Pagination
+	ResultsURL              string
 	Tabs                    []Tab
 	RegionTabs              []Tab
 	Filtered                bool
@@ -22,7 +25,6 @@ type Page struct {
 }
 
 type Group struct {
-	Name  string
 	Tasks []TaskCard
 }
 
@@ -43,7 +45,6 @@ type Tab struct {
 }
 
 const (
-	defaultFilter   = "basic"
 	allFilter       = "all"
 	ungroupedFilter = "ungrouped"
 )
@@ -72,7 +73,20 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect("/tasks" + models.ParseTaskFilters(r.URL.Query()).Query()).WithStatus(http.StatusSeeOther)
+	if wantsResults(r) {
+		return render(r, "", http.StatusOK)
+	}
+	q := taskQuery(models.ParseTaskFilters(r.URL.Query()), models.PageNumber(r.URL.Query(), "page"), models.PageNumber(r.URL.Query(), "selesai"))
+	return web.Redirect("/tasks?" + q.Encode()).WithStatus(http.StatusSeeOther)
+}
+
+func wantsResults(r *web.Request) bool { return r.Header.Get("X-Task-Results") == "1" }
+
+func taskQuery(filters models.TaskFilters, pending, done int) url.Values {
+	q, _ := url.ParseQuery(filters.Query()[1:])
+	models.SetPage(q, "page", pending)
+	models.SetPage(q, "selesai", done)
+	return q
 }
 
 func render(r *web.Request, problem string, status int) *web.Response {
@@ -114,7 +128,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		p.RegionTabs = append(p.RegionTabs, Tab{Name: region.name, URL: urlFor(filter, region.key), Selected: filters.Region == region.key, Count: regionCounts[region.key]})
 	}
 	counts := make(map[string]int)
-	var pending, done []TaskCard
+	var pending, done []actions.Task
 	for _, task := range list {
 		if filters.Region != "all" && task.RegionKey() != filters.Region {
 			continue
@@ -123,44 +137,52 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		if filter != allFilter && filter != filterKey(task.TaskEffort) {
 			continue
 		}
-		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filters.Query())}
-		if member.CanManageGiveaways() {
-			card.CanManage = true
-			card.TaskEfforts, card.Categories = models.TaskEfforts(), taxa.Categories
-			if task.CategoryID != nil {
-				card.PrizeCategoryID = *task.CategoryID
-			}
-			card.ClassifyURL = fmt.Sprintf("/giveaways/%d/classify%s", task.ID, filters.Query())
-			card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, filters.Query())
-		}
 		if task.Done() {
-			done = append(done, card)
-			p.DoneCount++
+			done = append(done, task)
 		} else {
-			pending = append(pending, card)
-			p.PendingCount++
+			pending = append(pending, task)
 		}
 	}
 	for _, effort := range models.TaskEfforts() {
 		key := filterKey(effort.Value)
 		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: urlFor(key, filters.Region), Selected: key == filter, Count: counts[effort.Value]})
 	}
-	// Preserve ActiveTasks' deadline order across effort types.
-	if len(pending) > 0 {
-		p.Pending = []Group{{Tasks: pending}}
+	p.PendingCount, p.DoneCount = len(pending), len(done)
+	pendingPage := models.ClampPage(models.PageNumber(r.URL.Query(), "page"), len(pending))
+	donePage := models.ClampPage(models.PageNumber(r.URL.Query(), "selesai"), len(done))
+	pageQuery := taskQuery(filters, pendingPage, donePage)
+	pageURL := func(key string, n int) string {
+		return models.PageURL("/tasks", pageQuery, key, n)
 	}
-	if len(done) > 0 {
-		p.Done = []Group{{Tasks: done}}
+	p.PendingPages = models.NewPagination("Halaman tugas belum selesai", pendingPage, len(pending), func(n int) string { return pageURL("page", n) })
+	p.DonePages = models.NewPagination("Halaman tugas selesai", donePage, len(done), func(n int) string { return pageURL("selesai", n) })
+	query := "?" + pageQuery.Encode()
+	p.ResultsURL = "/tasks" + query
+	cards := func(list []actions.Task, pages models.Pagination) []Group {
+		if len(list) == 0 {
+			return nil
+		}
+		group := Group{}
+		for _, task := range models.PageItems(list, pages) {
+			card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, query)}
+			if p.CanManage {
+				card.CanManage = true
+				card.TaskEfforts, card.Categories = models.TaskEfforts(), taxa.Categories
+				if task.CategoryID != nil {
+					card.PrizeCategoryID = *task.CategoryID
+				}
+				card.ClassifyURL = fmt.Sprintf("/giveaways/%d/classify%s", task.ID, query)
+				card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, query)
+			}
+			group.Tasks = append(group.Tasks, card)
+		}
+		return []Group{group}
+	}
+	p.Pending, p.Done = cards(pending, p.PendingPages), cards(done, p.DonePages)
+	if wantsResults(r) {
+		return web.View("task-results", p).WithStatus(status)
 	}
 	return web.View("tasks", p).WithStatus(status)
-}
-
-func effortFilter(r *web.Request) string {
-	filter := r.URL.Query().Get("effort")
-	if filter == allFilter || filter == ungroupedFilter || (filter != "" && actions.HasOption(models.TaskEfforts(), filter)) {
-		return filter
-	}
-	return defaultFilter
 }
 
 func filterKey(effort string) string {
@@ -168,12 +190,4 @@ func filterKey(effort string) string {
 		return ungroupedFilter
 	}
 	return effort
-}
-
-func filterURL(filter string) string {
-	return "/tasks" + filterQuery(filter)
-}
-
-func filterQuery(filter string) string {
-	return "?effort=" + filter
 }

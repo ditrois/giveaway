@@ -8,10 +8,12 @@
     <section class="panel detail"><h2>Kategori</h2><p class="meta">Kelompokkan program berdasarkan hadiah utama atau temanya.</p>
       <form class="inline-form" method="post" action="/taxonomy/categories">{{csrfField}}<label>Kategori baru<input name="name" required maxlength="50" placeholder="Misalnya, Buku"></label><button type="submit" class="button primary">Tambah</button></form>
       <ul class="taxa-list">{{range .Categories}}<li><form class="inline-form" method="post" action="/taxonomy/categories/{{.ID}}">{{csrfField}}<label class="sr-only" for="category-{{.ID}}">Ubah nama {{.Name}}</label><input id="category-{{.ID}}" name="name" required maxlength="50" value="{{.Name}}"><button type="submit" class="button secondary">Ubah nama</button></form></li>{{end}}</ul>
+      {{template "pagination" .CategoryPages}}
     </section>
     <section class="panel detail"><h2>Label</h2><p class="meta">Tambahkan penanda seperti “Ambil di lokasi” atau “Perlu diperiksa”.</p>
       <form class="inline-form" method="post" action="/taxonomy/labels">{{csrfField}}<label>Label baru<input name="name" required maxlength="50" placeholder="Misalnya, Ambil di lokasi"></label><button type="submit" class="button primary">Tambah</button></form>
       {{if .Labels}}<ul class="taxa-list">{{range .Labels}}<li><form class="inline-form" method="post" action="/taxonomy/labels/{{.ID}}">{{csrfField}}<label class="sr-only" for="label-{{.ID}}">Ubah nama {{.Name}}</label><input id="label-{{.ID}}" name="name" required maxlength="50" value="{{.Name}}"><button type="submit" class="button secondary">Ubah nama</button></form></li>{{end}}</ul>{{else}}<p class="hint">Belum ada label.</p>{{end}}
+      {{template "pagination" .LabelPages}}
     </section>
   </div>
 </main>{{template "app-foot"}}

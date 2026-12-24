@@ -1,4 +1,4 @@
-<article class="panel task">
+<article class="panel task" data-task="{{.ID}}">
   <div class="task-info">
     <div class="card-top"><span class="status {{if .Done}}open{{else}}upcoming{{end}}">{{if .Done}}Selesai{{else}}Belum selesai{{end}}</span><span class="meta">{{.PlatformName}}{{if .Organizer}} · {{.Organizer}}{{end}}</span></div>
     <h4><a href="/giveaways/{{.ID}}">{{.Title}}</a></h4>
@@ -11,13 +11,13 @@
     <a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{.SourceURL}}">Buka sumber ↗</a>
     {{if .Accounts}}
     <div class="task-account-actions" role="group" aria-label="Penyelesaian per akun">
-      {{range .Accounts}}<form method="post" action="{{$.Action}}">{{csrfField}}<input type="hidden" name="account_id" value="{{.ID}}">
+      {{range .Accounts}}<form method="post" data-task-state action="{{$.Action}}">{{csrfField}}<input type="hidden" name="account_id" value="{{.ID}}">
         {{if .CompletedAt}}<button class="button secondary" type="submit" name="state" value="pending">Batalkan selesai untuk akun {{$.AccountPlatformName}} @{{.Handle}}</button>
         {{else}}<button class="button primary" type="submit" name="state" value="done">Tandai selesai untuk akun {{$.AccountPlatformName}} @{{.Handle}}</button>{{end}}
       </form>{{end}}
     </div>
     {{else}}
-    <form method="post" action="{{.Action}}">{{csrfField}}
+    <form method="post" data-task-state action="{{.Action}}">{{csrfField}}
       {{if .CompletedAt}}<button class="button secondary" type="submit" name="state" value="pending">Batalkan selesai</button>
       {{else}}<button class="button primary" type="submit" name="state" value="done">Tandai selesai</button>{{end}}
     </form>

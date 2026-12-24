@@ -25,7 +25,7 @@
         {{if or .Category .Labels}}<ul class="tags">{{if .Category}}<li class="category">{{.Category}}</li>{{end}}{{range .Labels}}<li>{{.Name}}</li>{{end}}</ul>{{end}}
         <div class="card-foot"><span>{{.Deadline}}{{if .EndsAt}} <span class="timezone">{{.TimeZone}}</span>{{end}}</span><a aria-label="Buka {{.Title}}" href="/giveaways/{{.ID}}">Lihat <span aria-hidden="true">↗</span></a></div>
       </article>{{end}}
-    </div>{{else}}<div class="empty panel"><span class="brand-icon" aria-hidden="true">✳</span><h3>{{if .HasFilters}}Tidak ada program yang cocok{{else if .Previous}}Tidak ada program lain di halaman ini{{else}}Belum ada program hadiah{{end}}</h3><p>{{if .HasFilters}}Coba hapus filter atau gunakan kata kunci lain.{{else if .Previous}}Buka halaman sebelumnya untuk kembali ke katalog.{{else}}Mulai dengan judul dan tautan unggahan asli. Rincian lainnya bisa diisi nanti.{{end}}</p>{{if not (or .HasFilters .Previous)}}<a class="button primary" href="/giveaways/new">Tambah program</a>{{end}}</div>{{end}}
-    {{if or .Previous .Next}}<nav class="pagination" aria-label="Halaman katalog">{{if .Previous}}<a class="button secondary" href="{{.Previous}}">← Sebelumnya</a>{{end}}<span>Halaman {{.Filters.Page}}</span>{{if .Next}}<a class="button secondary" href="{{.Next}}">Berikutnya →</a>{{end}}</nav>{{end}}
+    </div>{{else}}<div class="empty panel"><span class="brand-icon" aria-hidden="true">✳</span><h3>{{if .HasFilters}}Tidak ada program yang cocok{{else}}Belum ada program hadiah{{end}}</h3><p>{{if .HasFilters}}Coba hapus filter atau gunakan kata kunci lain.{{else}}Mulai dengan judul dan tautan unggahan asli. Rincian lainnya bisa diisi nanti.{{end}}</p>{{if not .HasFilters}}<a class="button primary" href="/giveaways/new">Tambah program</a>{{end}}</div>{{end}}
+    {{template "pagination" .Pages}}
   </section>
 </main>{{template "app-foot"}}

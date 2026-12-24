@@ -28,6 +28,8 @@ The command is optional and safe to rerun. It creates source-only drafts; organi
 
 ## Workflow
 
+Use **Kotak tautan** to collect source links for later review. It accepts links in batches, skips duplicates already in the inbox or catalogue, and can prefill a draft's source link. Adding a link does not make it an active task.
+
 1. Save a title and an original source link. Leave unverified fields blank and start in Draft.
 2. Record the organizer, platform, prizes and value, winner count, entry instructions, eligibility and region, official rules, entry dates and time zone, results, and notes as available.
 3. Add one category and up to 20 labels. Create or rename terms under **Categories & labels**. Search by title, source URL, organizer, summary, or prize, and combine filters for status, platform, category, and label.
@@ -37,11 +39,11 @@ The command is optional and safe to rerun. It creates source-only drafts; organi
 
 Sign-in opens **My tasks**. Every member gets the same list of **Open** giveaways that have started (or have no start date) and have a known deadline that is still in the future. The list is sorted by deadline. Drafts, Upcoming giveaways, and giveaways without a deadline stay in the catalogue. Expired tasks drop off automatically, and their saved completion state is retained.
 
-Set **Jenis tugas** in the giveaway editor to group tasks by the most involved required step: basic social interactions, filling out a form, posting a Story, or making a video. Tasks are sorted by deadline within each group; unclassified tasks appear last.
+Set **Jenis tugas** in the giveaway editor to filter by the most involved required step: basic social interactions, filling out a form, posting a Story, or making a video. Tasks are sorted by deadline even when all types are shown. Pending and completed tasks have independent pages; filters and total counts apply across all pages.
 
 Use **Akun saya** to save multiple handles for Instagram, TikTok, Facebook, YouTube, or X. Only handles are stored; the app does not connect to or sign in to social platforms. Rename a handle to correct it or track a username change on the same account. Archive an unused account to hide it from tasks, or restore it to recover its checklist history.
 
-Open the original source to enter manually. **Tugas saya** shows a separate completion button for each active account on the giveaway's platform, and moves the giveaway to **Selesai** only after all matching accounts are marked. Without a matching account, the original member-level button is available. Member-level history is retained separately and never automatically applied to a particular account. Each completion can be undone while the giveaway is open. Follow the organizer's rules on multiple entries. Checking off a task does not submit an entry.
+Open the original source to enter manually. **Tugas saya** shows a separate completion button for each active account on the giveaway's platform, and moves the giveaway to **Selesai** only after all matching accounts are marked. Marking or undoing completion updates the lists and counts without reloading the page when JavaScript is enabled. Without a matching account, the original member-level button is available. Member-level history is retained separately and never automatically applied to a particular account. Each completion can be undone while the giveaway is open. Follow the organizer's rules on multiple entries. Checking off a task does not submit an entry.
 
 In **Akun saya**, use **Kecualikan jenis tugas** to omit selected task types for an individual account. If all active accounts for a platform exclude a task type, those tasks are hidden for that member. Clearing an exclusion restores the account's saved progress.
 
