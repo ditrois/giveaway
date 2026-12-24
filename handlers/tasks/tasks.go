@@ -114,7 +114,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		p.RegionTabs = append(p.RegionTabs, Tab{Name: region.name, URL: urlFor(filter, region.key), Selected: filters.Region == region.key, Count: regionCounts[region.key]})
 	}
 	counts := make(map[string]int)
-	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
+	var pending, done []TaskCard
 	for _, task := range list {
 		if filters.Region != "all" && task.RegionKey() != filters.Region {
 			continue
@@ -134,22 +134,23 @@ func render(r *web.Request, problem string, status int) *web.Response {
 			card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, filters.Query())
 		}
 		if task.Done() {
-			done[task.TaskEffort] = append(done[task.TaskEffort], card)
+			done = append(done, card)
 			p.DoneCount++
 		} else {
-			pending[task.TaskEffort] = append(pending[task.TaskEffort], card)
+			pending = append(pending, card)
 			p.PendingCount++
 		}
 	}
 	for _, effort := range models.TaskEfforts() {
 		key := filterKey(effort.Value)
 		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: urlFor(key, filters.Region), Selected: key == filter, Count: counts[effort.Value]})
-		if list := pending[effort.Value]; len(list) > 0 {
-			p.Pending = append(p.Pending, Group{Name: effort.Name, Tasks: list})
-		}
-		if list := done[effort.Value]; len(list) > 0 {
-			p.Done = append(p.Done, Group{Name: effort.Name, Tasks: list})
-		}
+	}
+	// Preserve ActiveTasks' deadline order across effort types.
+	if len(pending) > 0 {
+		p.Pending = []Group{{Tasks: pending}}
+	}
+	if len(done) > 0 {
+		p.Done = []Group{{Tasks: done}}
 	}
 	return web.View("tasks", p).WithStatus(status)
 }

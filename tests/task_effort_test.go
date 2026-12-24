@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func TestTasksGroupedByEffortWithEarliestDeadlineFirstWithinGroup(t *testing.T) {
+func TestTasksSortedByDeadlineAcrossEfforts(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(time.Date(2030, 2, 1, 0, 0, 0, 0, time.UTC))
 	login(t, c)
@@ -21,15 +21,14 @@ func TestTasksGroupedByEffortWithEarliestDeadlineFirstWithinGroup(t *testing.T) 
 		c.Post("/giveaways", url.Values{"title": {fixture.title}, "source_url": {"https://example.test/" + url.PathEscape(fixture.title)},
 			"platform": {"instagram"}, "status": {"open"}, "task_effort": {fixture.effort}, "ends_at": {fixture.deadline}, "time_zone": {"UTC"}}).AssertSee(fixture.title)
 	}
-	c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Follow, like & komen", "Tugas interaksi awal", "Tugas interaksi akhir",
-		"Perlu isi formulir", "Tugas formulir", "Perlu unggah Story", "Tugas Story", "Perlu buat video", "Tugas video", "Belum dikelompokkan", "Tugas perlu ditinjau")
-	c.Post("/tasks/1?effort=all", url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=all").AssertSeeInOrder("Tugas perlu ditinjau", "Perlu buat video", "Tugas video")
+	c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Tugas Story", "Tugas video", "Tugas interaksi awal", "Tugas formulir", "Tugas perlu ditinjau", "Tugas interaksi akhir")
+	c.Post("/tasks/1?effort=all", url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=all").AssertSee("Tugas video")
 	c.Get("/giveaways/1/edit").AssertOK().AssertSeeHTML(`<option value="video" selected`)
 	form := url.Values{"title": {"Tugas video"}, "source_url": {"https://example.test/video"}, "platform": {"instagram"}, "status": {"open"}, "revision": {"1"}, "task_effort": {"invalid"}, "ends_at": {"2030-02-03T12:00"}}
 	c.Post("/giveaways/1", form).AssertUnprocessable().AssertSee("Pilih jenis tugas yang tersedia")
 	form.Set("task_effort", "story")
 	c.Post("/giveaways/1", form).AssertRedirect("/giveaways/1").AssertSee("Perlu unggah Story")
-	c.Get("/tasks?effort=all").AssertOK().AssertDontSeeHTML(`class="task-group" aria-label="Perlu buat video"`).AssertSeeInOrder("Tugas Story", "Tugas perlu ditinjau", "Perlu unggah Story", "Tugas video")
+	c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Tugas Story", "Tugas formulir", "Tugas perlu ditinjau", "Tugas interaksi akhir", "Tugas video")
 }
 
 func TestTaskFilterTabsShowOnlyTheSelectedGroup(t *testing.T) {
