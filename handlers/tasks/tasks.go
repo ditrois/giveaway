@@ -97,13 +97,13 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	regionTotal := 0
 	for _, task := range list {
 		if filter == allFilter || filter == filterKey(task.TaskEffort) {
-			regionCounts[models.TaskRegion(task.Region)]++
+			regionCounts[task.RegionKey()]++
 			regionTotal++
 		}
 	}
 	effortTotal := 0
 	for _, task := range list {
-		if filters.Region == "all" || models.TaskRegion(task.Region) == filters.Region {
+		if filters.Region == "all" || task.RegionKey() == filters.Region {
 			effortTotal++
 		}
 	}
@@ -116,7 +116,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	counts := make(map[string]int)
 	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
 	for _, task := range list {
-		if filters.Region != "all" && models.TaskRegion(task.Region) != filters.Region {
+		if filters.Region != "all" && task.RegionKey() != filters.Region {
 			continue
 		}
 		counts[task.TaskEffort]++

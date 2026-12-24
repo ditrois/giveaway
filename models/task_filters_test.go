@@ -16,3 +16,18 @@ func TestTaskRegion(t *testing.T) {
 		}
 	}
 }
+
+func TestTaskRegionIndonesianWordingFallback(t *testing.T) {
+	for _, tc := range []struct{ region, wording, want string }{
+		{"", "Tulis jawaban di kolom komentar dan tag teman", "indonesia"},
+		{"Tidak disebutkan", "Wajib follow akun dan bagikan unggahan", "indonesia"},
+		{"Jabodetabek saja", "", "indonesia"},
+		{"", "Worldwide giveaway, tulis komentar", "international"},
+		{"Malaysia only", "Tulis komentar", "international"},
+		{"", "Follow and comment", "unknown"},
+	} {
+		if got := TaskRegion(tc.region, tc.wording); got != tc.want {
+			t.Errorf("TaskRegion(%q, %q) = %q; want %q", tc.region, tc.wording, got, tc.want)
+		}
+	}
+}
