@@ -11,36 +11,38 @@ type Taxon struct {
 }
 
 type Giveaway struct {
-	ID            int64
-	Revision      int64
-	Title         string
-	Organizer     string
-	SourceURL     string
-	Platform      string
-	Status        string
-	CategoryID    *int64
-	Category      string
-	Summary       string
-	Prizes        string
-	PrizeValue    string
-	WinnerCount   *int64
-	Eligibility   string
-	Region        string
-	EntrySteps    string
-	TaskEffort    string
-	StartsAt      string
-	EndsAt        string
-	AnnouncedAt   string
-	TimeZone      string
-	StartsUnix    *int64
-	DeadlineUnix  *int64
-	RulesURL      string
-	ResultsURL    string
-	WinnerDetails string
-	Notes         string
-	UpdatedAt     time.Time
-	DeletedAt     *int64
-	Labels        []Taxon `db:"-"`
+	ID                  int64
+	Revision            int64
+	Title               string
+	Organizer           string
+	SourceURL           string
+	Platform            string
+	Status              string
+	CategoryID          *int64
+	Category            string
+	Summary             string
+	Prizes              string
+	PrizeValue          string
+	WinnerCount         *int64
+	EstimatedPrizeIDR   *int64
+	RequiredFollowCount *int64
+	Eligibility         string
+	Region              string
+	EntrySteps          string
+	TaskEffort          string
+	StartsAt            string
+	EndsAt              string
+	AnnouncedAt         string
+	TimeZone            string
+	StartsUnix          *int64
+	DeadlineUnix        *int64
+	RulesURL            string
+	ResultsURL          string
+	WinnerDetails       string
+	Notes               string
+	UpdatedAt           time.Time
+	DeletedAt           *int64
+	Labels              []Taxon `db:"-"`
 }
 
 func (g Giveaway) DeletedDisplay() string {

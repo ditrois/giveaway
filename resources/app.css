@@ -116,3 +116,6 @@ legend{padding:0 6px;color:var(--green);font-weight:760}
 .button.danger{background:#fff5f3;color:#8b2721;border:1px solid #d8a39e}
 .button.danger:hover{background:#ffe7e3}
 select:disabled{opacity:1;color:var(--muted,#536257);background:#f1f3ee}
+
+.task-filter-group h2{margin:16px 0 7px;font-size:.9rem}.task-filter-group .task-tabs{margin-bottom:0}
+@media(max-width:610px){.task-filter-group .task-tabs{display:flex;flex-wrap:wrap}.task-filter-group .task-tabs a{font-size:.82rem;padding:7px 8px;white-space:nowrap}}

@@ -20,6 +20,8 @@
     <fieldset class="panel"><legend>02 · Hadiah dan cara ikut</legend><div class="fields">
       <label class="wide">Hadiah<textarea name="prizes" rows="3" maxlength="6000" placeholder="Tulis setiap hadiah atau peringkat di baris terpisah">{{.Input.Prizes}}</textarea></label>
       <label>Nilai hadiah yang disebutkan<input name="prize_value" maxlength="100" value="{{.Input.PrizeValue}}" placeholder="Misalnya, Rp500.000"></label>
+      <label>Estimasi total hadiah (Rp)<input name="estimated_prize_idr" type="number" min="1" max="9000000000000000" step="1" value="{{.Input.EstimatedPrizeIDR}}" placeholder="1500000"><span class="hint">Total semua hadiah, bukan nilai per pemenang. Kosongkan jika belum diketahui; nilai hadiah sederhana di atas dapat digunakan sebagai estimasi otomatis.</span></label>
+      <label>Total follow yang diperlukan<input name="required_follow_count" type="number" min="0" max="10000" step="1" value="{{.Input.RequiredFollowCount}}"><span class="hint">Jumlah akun yang wajib diikuti di semua platform. Jangan hitung teman yang ditandai atau follow opsional. Kosongkan untuk membaca instruksi follow yang jelas secara otomatis.</span></label>
       <label>Jumlah pemenang<input name="winner_count" type="number" min="1" max="1000000" value="{{.Input.WinnerCount}}"></label>
       <label class="wide">Wilayah yang memenuhi syarat<input name="region" maxlength="160" value="{{.Input.Region}}" placeholder="Misalnya, khusus Indonesia"></label>
       <label class="wide">Syarat dan batasan peserta<textarea name="eligibility" rows="3" maxlength="6000">{{.Input.Eligibility}}</textarea></label>

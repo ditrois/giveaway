@@ -51,11 +51,11 @@ func TestTaskFilterTabsShowOnlyTheSelectedGroup(t *testing.T) {
 	c.Get("/tasks?effort=story").AssertOK().AssertSee("Program cerita").AssertDontSee("Program ringkas")
 	c.Get("/tasks?effort=ungrouped").AssertOK().AssertSee("Program belum dinilai").AssertDontSee("Program ringkas").AssertDontSee("Program cerita")
 	c.Get("/tasks?effort=video").AssertOK().AssertSeeHTML(`href="/tasks?effort=video" aria-current="page"`).
-		AssertSee("Tidak ada tugas untuk jenis ini").AssertSeeHTML(`href="/tasks?effort=all">lihat semua tugas`).AssertDontSee("Program cerita")
+		AssertSee("Tidak ada tugas untuk filter ini").AssertSeeHTML(`href="/tasks?effort=all">lihat semua tugas`).AssertDontSee("Program cerita")
 	c.Get("/tasks?effort=unknown").AssertOK().AssertSeeHTML(`href="/tasks?effort=basic" aria-current="page"`).
 		AssertSee("Program ringkas").AssertDontSee("Program cerita")
 	c.Post("/tasks/1?effort=basic", url.Values{"state": {"done"}}).AssertRedirect("/tasks?effort=basic").
-		AssertSee("Follow, like & komen (1)").AssertSee("Semua tugas aktif untuk jenis ini sudah selesai").AssertSee("Batalkan selesai").AssertDontSee("Program cerita")
+		AssertSee("Follow, like & komen (1)").AssertSee("Semua tugas aktif untuk filter ini sudah selesai").AssertSee("Batalkan selesai").AssertDontSee("Program cerita")
 	c.Post("/tasks/1?effort=basic", url.Values{"state": {"pending"}}).AssertRedirect("/tasks?effort=basic").
 		AssertSee("Program ringkas").AssertDontSee("Batalkan selesai")
 	c.Get("/tasks?effort=all").AssertOK().AssertSee("Program ringkas").AssertSee("Program cerita")

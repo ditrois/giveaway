@@ -4,8 +4,8 @@
     <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{.PendingCount}}</span></h2></div>
     {{if .Pending}}{{template "task-groups" .Pending}}
     {{else}}<div class="empty panel">
-      {{if and .Filtered (not .Done)}}<h3>Tidak ada tugas untuk jenis ini</h3><p>Pilih tab lain atau <a href="/tasks?effort=all">lihat semua tugas</a>.</p>
-      {{else}}<h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}{{if .Filtered}}Semua tugas aktif untuk jenis ini sudah selesai.{{else}}Anda sudah menyelesaikan semua tugas yang aktif.{{end}}{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p>{{end}}
+      {{if and .Filtered (not .Done)}}<h3>Tidak ada tugas untuk filter ini</h3><p>Pilih tab lain atau <a href="/tasks?effort=all">lihat semua tugas</a>.</p>
+      {{else}}<h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}{{if .Filtered}}Semua tugas aktif untuk filter ini sudah selesai.{{else}}Anda sudah menyelesaikan semua tugas yang aktif.{{end}}{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p>{{end}}
     </div>{{end}}
     {{template "pagination" .PendingPages}}
   </section>

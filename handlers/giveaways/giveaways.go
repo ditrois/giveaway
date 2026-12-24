@@ -120,6 +120,13 @@ func Edit(r *web.Request) *web.Response {
 	if g.WinnerCount != nil {
 		f.WinnerCount = strconv.FormatInt(*g.WinnerCount, 10)
 	}
+	if g.EstimatedPrizeIDR != nil {
+		f.EstimatedPrizeIDR = strconv.FormatInt(*g.EstimatedPrizeIDR, 10)
+	}
+	if g.RequiredFollowCount != nil {
+		f.RequiredFollowCount = strconv.FormatInt(*g.RequiredFollowCount, 10)
+	}
+
 	for _, label := range g.Labels {
 		f.Labels = append(f.Labels, strconv.FormatInt(label.ID, 10))
 	}

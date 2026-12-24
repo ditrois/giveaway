@@ -20,6 +20,19 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000009_add_account_task_exclusions", Run: accountTaskExclusions},
 	{Name: "0001_01_01_000010_add_giveaway_soft_deletes", Run: giveawaySoftDeletes},
 	{Name: "0001_01_01_000011_create_link_inbox", Run: linkInbox},
+	{Name: "0001_01_01_000012_add_task_metrics", Run: taskMetrics},
+}
+
+func taskMetrics(ctx context.Context) error {
+	for _, query := range []string{
+		`ALTER TABLE giveaways ADD COLUMN estimated_prize_idr INTEGER CHECK(estimated_prize_idr > 0 AND estimated_prize_idr <= 9000000000000000)`,
+		`ALTER TABLE giveaways ADD COLUMN required_follow_count INTEGER CHECK(required_follow_count >= 0 AND required_follow_count <= 10000)`,
+	} {
+		if _, err := db.Exec(ctx, query); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func linkInbox(ctx context.Context) error {

@@ -28,30 +28,32 @@ var (
 )
 
 type Input struct {
-	Title         string   `json:"title"`
-	Organizer     string   `json:"organizer"`
-	SourceURL     string   `json:"source_url"`
-	Platform      string   `json:"platform"`
-	Status        string   `json:"status"`
-	Category      string   `json:"category"`
-	Labels        []string `json:"labels"`
-	Summary       string   `json:"summary"`
-	Prizes        string   `json:"prizes"`
-	PrizeValue    string   `json:"prize_value"`
-	WinnerCount   string   `json:"winner_count"`
-	Eligibility   string   `json:"eligibility"`
-	Region        string   `json:"region"`
-	EntrySteps    string   `json:"entry_steps"`
-	TaskEffort    string   `json:"task_effort"`
-	StartsAt      string   `json:"starts_at"`
-	EndsAt        string   `json:"ends_at"`
-	AnnouncedAt   string   `json:"announced_at"`
-	TimeZone      string   `json:"time_zone"`
-	RulesURL      string   `json:"rules_url"`
-	ResultsURL    string   `json:"results_url"`
-	WinnerDetails string   `json:"winner_details"`
-	Notes         string   `json:"notes"`
-	Revision      int64    `json:"revision"`
+	Title               string   `json:"title"`
+	Organizer           string   `json:"organizer"`
+	SourceURL           string   `json:"source_url"`
+	Platform            string   `json:"platform"`
+	Status              string   `json:"status"`
+	Category            string   `json:"category"`
+	Labels              []string `json:"labels"`
+	Summary             string   `json:"summary"`
+	Prizes              string   `json:"prizes"`
+	PrizeValue          string   `json:"prize_value"`
+	EstimatedPrizeIDR   string   `json:"estimated_prize_idr"`
+	RequiredFollowCount string   `json:"required_follow_count"`
+	WinnerCount         string   `json:"winner_count"`
+	Eligibility         string   `json:"eligibility"`
+	Region              string   `json:"region"`
+	EntrySteps          string   `json:"entry_steps"`
+	TaskEffort          string   `json:"task_effort"`
+	StartsAt            string   `json:"starts_at"`
+	EndsAt              string   `json:"ends_at"`
+	AnnouncedAt         string   `json:"announced_at"`
+	TimeZone            string   `json:"time_zone"`
+	RulesURL            string   `json:"rules_url"`
+	ResultsURL          string   `json:"results_url"`
+	WinnerDetails       string   `json:"winner_details"`
+	Notes               string   `json:"notes"`
+	Revision            int64    `json:"revision"`
 }
 
 func Validate(input Input) (models.Giveaway, []int64, []string) {
@@ -112,6 +114,21 @@ func Validate(input Input) (models.Giveaway, []int64, []string) {
 			g.WinnerCount = &count
 		}
 	}
+	optionalInteger := func(raw, name string, min, max int64) *int64 {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			return nil
+		}
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || n < min || n > max {
+			problems = append(problems, fmt.Sprintf("%s harus berupa bilangan bulat dari %d hingga %d.", name, min, max))
+			return nil
+		}
+		return &n
+	}
+	g.EstimatedPrizeIDR = optionalInteger(input.EstimatedPrizeIDR, "Estimasi total hadiah (rupiah)", 1, models.MaxPrizeIDR)
+	g.RequiredFollowCount = optionalInteger(input.RequiredFollowCount, "Total follow yang diperlukan", 0, 10000)
+
 	if g.TimeZone == "" {
 		g.TimeZone = "Asia/Jakarta"
 	}
@@ -296,12 +313,12 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 	var id = g.ID
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		now := date.Now(ctx).UTC()
-		args := []any{g.Title, g.Organizer, g.SourceURL, g.Platform, g.Status, g.CategoryID, g.Summary, g.Prizes, g.PrizeValue, g.WinnerCount,
+		args := []any{g.Title, g.Organizer, g.SourceURL, g.Platform, g.Status, g.CategoryID, g.Summary, g.Prizes, g.PrizeValue, g.WinnerCount, g.EstimatedPrizeIDR, g.RequiredFollowCount,
 			g.Eligibility, g.Region, g.EntrySteps, g.TaskEffort, g.StartsAt, g.EndsAt, g.AnnouncedAt, g.TimeZone, g.StartsUnix, g.DeadlineUnix, g.RulesURL, g.ResultsURL, g.WinnerDetails, g.Notes, now}
 		if id == 0 {
-			result, err := db.Exec(ctx, `INSERT INTO giveaways (title,organizer,source_url,platform,status,category_id,summary,prizes,prize_value,winner_count,
+			result, err := db.Exec(ctx, `INSERT INTO giveaways (title,organizer,source_url,platform,status,category_id,summary,prizes,prize_value,winner_count,estimated_prize_idr,required_follow_count,
 				eligibility,region,entry_steps,task_effort,starts_at,ends_at,announced_at,time_zone,starts_unix,deadline_unix,rules_url,results_url,winner_details,notes,updated_at,created_at)
-				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
+				VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, append(args, now)...)
 			if err != nil {
 				return err
 			}
@@ -310,7 +327,7 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 				return err
 			}
 		} else {
-			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,
+			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,estimated_prize_idr=?,required_follow_count=?,
 				eligibility=?,region=?,entry_steps=?,task_effort=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
 				revision=revision+1 WHERE id=? AND revision=? AND deleted_at IS NULL`, append(args, id, g.Revision)...)
 			if err != nil {

@@ -4,6 +4,7 @@
     <h4><a href="/giveaways/{{.ID}}">{{.Title}}</a></h4>
     <p class="meta">Batas waktu: {{.Deadline}} ({{.TimeZone}})</p>
     {{if .Region}}<p class="meta">Wilayah: {{.Region}}</p>{{end}}
+    {{if .MetricSummary}}<p class="meta">{{.MetricSummary}}</p>{{end}}
     {{if .Accounts}}<p class="meta">{{.CompletedAccounts}} dari {{len .Accounts}} akun selesai</p>{{end}}
     {{if .EntrySteps}}<details><summary>Cara ikut</summary><p class="prose">{{template "entry-steps" .EntryParts}}</p></details>{{end}}
   </div>
