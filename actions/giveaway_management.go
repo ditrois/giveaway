@@ -52,15 +52,12 @@ func changeDeleted(ctx context.Context, id, revision int64, restore bool) error 
 	return err
 }
 
-func ListDeletedGiveaways(ctx context.Context, page int) ([]models.Giveaway, bool, error) {
-	rows, err := db.Select[models.Giveaway](ctx, `SELECT g.id,g.title,g.organizer,g.status,g.revision,g.deleted_at
-		FROM giveaways g WHERE g.deleted_at IS NOT NULL ORDER BY g.deleted_at DESC,g.id DESC LIMIT ? OFFSET ?`, PageSize+1, (page-1)*PageSize)
+func ListDeletedGiveaways(ctx context.Context, page int) ([]models.Giveaway, int, error) {
+	total, err := db.SelectOne[int](ctx, `SELECT count(*) FROM giveaways WHERE deleted_at IS NOT NULL`)
 	if err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
-	more := len(rows) > PageSize
-	if more {
-		rows = rows[:PageSize]
-	}
-	return rows, more, nil
+	rows, err := db.Select[models.Giveaway](ctx, `SELECT g.id,g.title,g.organizer,g.status,g.revision,g.deleted_at
+		FROM giveaways g WHERE g.deleted_at IS NOT NULL ORDER BY g.deleted_at DESC,g.id DESC LIMIT ? OFFSET ?`, PageSize, (models.ClampPage(page, total)-1)*PageSize)
+	return rows, total, err
 }

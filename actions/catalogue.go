@@ -18,7 +18,7 @@ import (
 )
 
 const DateTime = "2006-01-02T15:04"
-const PageSize = 24
+const PageSize = models.PageSize
 
 var (
 	ErrDuplicateSource = errors.New("Tautan sumber ini sudah digunakan pada program lain.")
@@ -210,7 +210,7 @@ type Filters struct {
 	Page     int    `json:"page"`
 }
 
-func List(ctx context.Context, f Filters) ([]models.Giveaway, bool, error) {
+func List(ctx context.Context, f Filters) ([]models.Giveaway, int, error) {
 	where := []string{"g.deleted_at IS NULL"}
 	var args []any
 	if f.Status != "" {
@@ -236,22 +236,24 @@ func List(ctx context.Context, f Filters) ([]models.Giveaway, bool, error) {
 		where = append(where, `(g.title LIKE ? ESCAPE '\' OR g.organizer LIKE ? ESCAPE '\' OR g.prizes LIKE ? ESCAPE '\' OR g.source_url LIKE ? ESCAPE '\' OR g.summary LIKE ? ESCAPE '\')`)
 		args = append(args, q, q, q, q, q)
 	}
-	args = append(args, date.Now(ctx).Unix(), date.Now(ctx).Unix(), PageSize+1, (f.Page-1)*PageSize)
+	predicate := strings.Join(where, " AND ")
+	total, err := db.SelectOne[int](ctx, "SELECT count(*) FROM giveaways g WHERE "+predicate, args...)
+	if err != nil {
+		return nil, 0, err
+	}
+	now := date.Now(ctx).Unix()
+	args = append(args, now, now, PageSize, (models.ClampPage(f.Page, total)-1)*PageSize)
 	rows, err := db.Select[models.Giveaway](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.status,g.ends_at,g.time_zone,g.prizes,
-		coalesce(c.name,'') AS category FROM giveaways g LEFT JOIN categories c ON c.id = g.category_id WHERE `+strings.Join(where, " AND ")+
+		coalesce(c.name,'') AS category FROM giveaways g LEFT JOIN categories c ON c.id = g.category_id WHERE `+predicate+
 		` ORDER BY CASE WHEN g.status IN ('open','upcoming') AND g.deadline_unix >= ? THEN 0 ELSE 1 END,
 		CASE WHEN g.status IN ('open','upcoming') AND g.deadline_unix >= ? THEN g.deadline_unix END ASC, g.updated_at DESC, g.id DESC LIMIT ? OFFSET ?`, args...)
 	if err != nil {
-		return nil, false, err
-	}
-	more := len(rows) > PageSize
-	if more {
-		rows = rows[:PageSize]
+		return nil, 0, err
 	}
 	if err := loadLabels(ctx, rows); err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
-	return rows, more, nil
+	return rows, total, nil
 }
 
 func Find(ctx context.Context, id int64) (models.Giveaway, error) {

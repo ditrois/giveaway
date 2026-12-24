@@ -47,7 +47,7 @@ func securityHeaders(r *web.Request, next web.Next) *web.Response {
 	return next(r).
 		WithHeader("X-Giveaway-Release", workspace.BuildCommit).
 		WithHeader("Content-Language", "id").
-		WithHeader("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'").
+		WithHeader("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'").
 		WithHeader("Referrer-Policy", "no-referrer").
 		WithHeader("X-Robots-Tag", "noindex, nofollow")
 }

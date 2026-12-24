@@ -13,18 +13,7 @@
     {{range .RegionTabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}
   </nav>
   <p class="meta">Jika wilayah tidak disebutkan, instruksi berbahasa Indonesia dikelompokkan ke Indonesia. Ini bukan jaminan kelayakan; periksa aturan sumber.</p>
-  {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
-  <section aria-labelledby="pending-title">
-    <div class="results-heading"><h2 id="pending-title">Belum selesai <span class="task-count">{{.PendingCount}}</span></h2></div>
-    {{if .Pending}}{{template "task-groups" .Pending}}
-    {{else}}<div class="empty panel">
-      {{if and .Filtered (not .Done)}}<h3>Tidak ada tugas untuk jenis ini</h3><p>Pilih tab lain atau <a href="/tasks?effort=all">lihat semua tugas</a>.</p>
-      {{else}}<h3>Tidak ada tugas yang perlu dikerjakan</h3><p>{{if .Done}}{{if .Filtered}}Semua tugas aktif untuk jenis ini sudah selesai.{{else}}Anda sudah menyelesaikan semua tugas yang aktif.{{end}}{{else}}Program berstatus Dibuka akan muncul otomatis setelah pendaftaran dimulai dan selama batas waktunya belum lewat.{{end}}</p>{{end}}
-    </div>{{end}}
-  </section>
-  {{if .Done}}<section aria-labelledby="done-title">
-    <div class="results-heading"><h2 id="done-title">Selesai <span class="task-count">{{.DoneCount}}</span></h2></div>
-    {{template "task-groups" .Done}}
-  </section>{{end}}
-</main>{{template "app-foot"}}
+  <p id="task-update-feedback" class="meta" role="status" hidden></p>
+  {{template "task-results" .}}
+</main><script src="/assets/tasks.js" defer></script>{{template "app-foot"}}

@@ -1,0 +1,12 @@
+{{if gt .Pages 1}}
+<nav class="pagination" aria-label="{{.Label}}">
+  <span class="meta">{{.First}}–{{.Last}} dari {{.Total}}</span>
+  {{if .Previous}}<a class="button secondary" rel="prev" href="{{.Previous}}">← Sebelumnya</a>{{end}}
+  <span class="page-numbers">{{range .Links}}
+    {{if .Current}}<span class="button secondary" aria-current="page" aria-label="Halaman {{.Number}}">{{.Number}}</span>
+    {{else if .Number}}<a class="button secondary" href="{{.URL}}" aria-label="Halaman {{.Number}}">{{.Number}}</a>
+    {{else}}<span aria-hidden="true">…</span>{{end}}
+  {{end}}</span>
+  {{if .Next}}<a class="button secondary" rel="next" href="{{.Next}}">Berikutnya →</a>{{end}}
+</nav>
+{{end}}

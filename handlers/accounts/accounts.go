@@ -14,6 +14,7 @@ type Page struct {
 	Platforms, TaskEfforts          []models.Option
 	Active, Archived                []models.SocialAccount
 	Name, Problem, Platform, Handle string
+	ActivePages, ArchivedPages      models.Pagination
 }
 
 type Input struct {
@@ -89,5 +90,16 @@ func render(r *web.Request, input Input, problem string, status int) *web.Respon
 			p.Archived = append(p.Archived, account)
 		}
 	}
+	q := r.URL.Query()
+	models.SetPage(q, "page", models.ClampPage(models.PageNumber(q, "page"), len(p.Active)))
+	models.SetPage(q, "arsip", models.ClampPage(models.PageNumber(q, "arsip"), len(p.Archived)))
+	p.ActivePages = models.NewPagination("Halaman akun aktif", models.PageNumber(q, "page"), len(p.Active), func(n int) string {
+		return models.PageURL("/settings/accounts", q, "page", n)
+	})
+	p.ArchivedPages = models.NewPagination("Halaman akun diarsipkan", models.PageNumber(q, "arsip"), len(p.Archived), func(n int) string {
+		return models.PageURL("/settings/accounts", q, "arsip", n)
+	})
+	p.Active = models.PageItems(p.Active, p.ActivePages)
+	p.Archived = models.PageItems(p.Archived, p.ArchivedPages)
 	return web.View("accounts", p).WithStatus(status)
 }

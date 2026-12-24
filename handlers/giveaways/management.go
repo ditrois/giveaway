@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -19,8 +20,8 @@ type DeletePage struct {
 }
 
 type TrashPage struct {
-	Rows           []models.Giveaway
-	Previous, Next string
+	Rows  []models.Giveaway
+	Pages models.Pagination
 }
 
 func ConfirmDelete(r *web.Request) *web.Response {
@@ -61,7 +62,7 @@ func changeDeleted(r *web.Request, restore bool) *web.Response {
 		return managementError(err)
 	}
 	if restore {
-		return web.Redirect("/giveaways/trash").WithStatus(http.StatusSeeOther)
+		return web.Redirect(models.PageURL("/giveaways/trash", nil, "page", models.PageNumber(r.URL.Query(), "page"))).WithStatus(http.StatusSeeOther)
 	}
 	return web.Redirect(taskReturnURL(r)).WithStatus(http.StatusSeeOther)
 }
@@ -105,22 +106,22 @@ func Trash(r *web.Request) *web.Response {
 		}
 		page = n
 	}
-	rows, more, err := actions.ListDeletedGiveaways(r, page)
+	rows, total, err := actions.ListDeletedGiveaways(r, page)
 	if err != nil {
 		return web.Fail(err)
 	}
-	p := TrashPage{Rows: rows}
-	if page > 1 {
-		p.Previous = fmt.Sprintf("/giveaways/trash?page=%d", page-1)
-	}
-	if more {
-		p.Next = fmt.Sprintf("/giveaways/trash?page=%d", page+1)
-	}
+	p := TrashPage{Rows: rows, Pages: models.NewPagination("Halaman sampah", page, total, func(n int) string {
+		return models.PageURL("/giveaways/trash", nil, "page", n)
+	})}
 	return web.View("trash", p)
 }
 
 func taskReturnURL(r *web.Request) string {
-	return "/tasks" + models.ParseTaskFilters(r.URL.Query()).Query()
+	filters, _ := url.ParseQuery(models.ParseTaskFilters(r.URL.Query()).Query()[1:])
+	for _, key := range []string{"page", "selesai"} {
+		models.SetPage(filters, key, models.PageNumber(r.URL.Query(), key))
+	}
+	return "/tasks?" + filters.Encode()
 }
 
 func managementError(err error) *web.Response {

@@ -5,12 +5,14 @@ import (
 	"net/http"
 
 	"github.com/ditrois/giveaway/actions"
+	"github.com/ditrois/giveaway/models"
 	"go.laravel.com/web"
 )
 
 type Page struct {
 	actions.Taxonomy
-	Problem string
+	Problem                   string
+	CategoryPages, LabelPages models.Pagination
 }
 type Input struct {
 	Name string `json:"name"`
@@ -55,5 +57,18 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.View("taxonomy", Page{Taxonomy: taxa, Problem: problem}).WithStatus(status)
+	q := r.URL.Query()
+	models.SetPage(q, "kategori", models.ClampPage(models.PageNumber(q, "kategori"), len(taxa.Categories)))
+	models.SetPage(q, "label", models.ClampPage(models.PageNumber(q, "label"), len(taxa.Labels)))
+	p := Page{Taxonomy: taxa, Problem: problem,
+		CategoryPages: models.NewPagination("Halaman kategori", models.PageNumber(q, "kategori"), len(taxa.Categories), func(n int) string {
+			return models.PageURL("/taxonomy", q, "kategori", n)
+		}),
+		LabelPages: models.NewPagination("Halaman label", models.PageNumber(q, "label"), len(taxa.Labels), func(n int) string {
+			return models.PageURL("/taxonomy", q, "label", n)
+		}),
+	}
+	p.Categories = models.PageItems(p.Categories, p.CategoryPages)
+	p.Labels = models.PageItems(p.Labels, p.LabelPages)
+	return web.View("taxonomy", p).WithStatus(status)
 }

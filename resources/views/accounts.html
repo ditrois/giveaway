@@ -31,10 +31,11 @@
         </form>
         <form method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}<button class="plain" type="submit" name="action" value="archive" aria-label="Arsipkan @{{.Handle}}">Arsipkan akun</button></form>
       </li>{{end}}</ul>{{else}}<p class="meta">Belum ada akun aktif.</p>{{end}}
+      {{template "pagination" .ActivePages}}
       {{if .Archived}}<h3>Akun diarsipkan</h3><p class="meta">Akun tidak muncul di tugas saat diarsipkan. Riwayatnya tetap tersimpan.</p>
         <ul class="account-list">{{range .Archived}}<li class="account-restore"><div><strong>@{{.Handle}}</strong><p class="meta">{{.PlatformName}}</p></div>
           <form method="post" action="/settings/accounts/{{.ID}}">{{csrfField}}<button class="button secondary" type="submit" name="action" value="restore" aria-label="Aktifkan kembali @{{.Handle}}">Aktifkan kembali</button></form>
-        </li>{{end}}</ul>{{end}}
+        </li>{{end}}</ul>{{template "pagination" .ArchivedPages}}{{end}}
     </section>
   </div>
 </main>{{template "app-foot"}}
