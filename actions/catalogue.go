@@ -211,7 +211,7 @@ type Filters struct {
 }
 
 func List(ctx context.Context, f Filters) ([]models.Giveaway, bool, error) {
-	var where []string
+	where := []string{"g.deleted_at IS NULL"}
 	var args []any
 	if f.Status != "" {
 		where = append(where, "g.status = ?")
@@ -256,7 +256,7 @@ func List(ctx context.Context, f Filters) ([]models.Giveaway, bool, error) {
 
 func Find(ctx context.Context, id int64) (models.Giveaway, error) {
 	g, err := db.SelectOne[models.Giveaway](ctx, `SELECT g.*, coalesce(c.name,'') AS category
-		FROM giveaways g LEFT JOIN categories c ON c.id=g.category_id WHERE g.id=?`, id)
+		FROM giveaways g LEFT JOIN categories c ON c.id=g.category_id WHERE g.id=? AND g.deleted_at IS NULL`, id)
 	if err != nil {
 		return g, err
 	}
@@ -310,7 +310,7 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 		} else {
 			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,
 				eligibility=?,region=?,entry_steps=?,task_effort=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
-				revision=revision+1 WHERE id=? AND revision=?`, append(args, id, g.Revision)...)
+				revision=revision+1 WHERE id=? AND revision=? AND deleted_at IS NULL`, append(args, id, g.Revision)...)
 			if err != nil {
 				return err
 			}

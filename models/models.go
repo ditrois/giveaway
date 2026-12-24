@@ -39,7 +39,15 @@ type Giveaway struct {
 	WinnerDetails string
 	Notes         string
 	UpdatedAt     time.Time
+	DeletedAt     *int64
 	Labels        []Taxon `db:"-"`
+}
+
+func (g Giveaway) DeletedDisplay() string {
+	if g.DeletedAt == nil {
+		return ""
+	}
+	return displayDate(time.Unix(*g.DeletedAt, 0).UTC().Format("2006-01-02T15:04")) + " UTC"
 }
 
 type Option struct{ Value, Name string }

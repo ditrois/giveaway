@@ -22,5 +22,17 @@
     </form>
     {{if .Social}}<a class="task-add-account" href="/settings/accounts">Tambahkan akun {{.PlatformName}}</a>{{end}}
     {{end}}
+    {{if .CanManage}}
+    <details class="task-manager">
+      <summary>Kelola program</summary>
+      <form method="post" action="{{.ClassifyURL}}">
+        {{csrfField}}<input type="hidden" name="revision" value="{{.Revision}}">
+        <label>Jenis tugas<select name="task_effort">{{range .TaskEfforts}}<option value="{{.Value}}"{{if eq .Value $.TaskEffort}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+        <label>Kategori hadiah<select name="category"><option value="">Tanpa kategori</option>{{range .Categories}}<option value="{{.ID}}"{{if eq .ID $.PrizeCategoryID}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+        <button class="button secondary" type="submit">Simpan kategori</button>
+      </form>
+      <a class="button danger" href="{{.DeleteURL}}">Hapus program</a>
+    </details>
+    {{end}}
   </div>
 </article>

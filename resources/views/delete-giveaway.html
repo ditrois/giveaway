@@ -1,0 +1,13 @@
+{{template "app-head" "Hapus program"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <a class="breadcrumb" href="{{.ReturnURL}}">← Kembali ke tugas</a>
+  <section class="panel detail">
+    <p class="eyebrow">Hanya Jyo</p><h1>Hapus program?</h1>
+    <h2>{{.Giveaway.Title}}</h2>
+    <p>Program akan disembunyikan dari katalog dan tugas seluruh tim. Data program dan riwayat penyelesaian tetap tersimpan. Jyo dapat memulihkannya dari Sampah.</p>
+    <form method="post" action="{{.DeleteURL}}">{{csrfField}}<input type="hidden" name="revision" value="{{.Giveaway.Revision}}">
+      <div class="form-actions"><a class="button secondary" href="{{.ReturnURL}}">Batal</a><button class="button danger" type="submit">Pindahkan ke Sampah</button></div>
+    </form>
+  </section>
+</main>{{template "app-foot"}}

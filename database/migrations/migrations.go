@@ -18,6 +18,12 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000007_create_social_accounts", Run: socialAccounts},
 	{Name: "0001_01_01_000008_add_task_effort", Run: taskEffort},
 	{Name: "0001_01_01_000009_add_account_task_exclusions", Run: accountTaskExclusions},
+	{Name: "0001_01_01_000010_add_giveaway_soft_deletes", Run: giveawaySoftDeletes},
+}
+
+func giveawaySoftDeletes(ctx context.Context) error {
+	_, err := db.Exec(ctx, `ALTER TABLE giveaways ADD COLUMN deleted_at INTEGER`)
+	return err
 }
 
 func taskEffort(ctx context.Context) error {

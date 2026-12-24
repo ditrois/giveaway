@@ -6,6 +6,7 @@
   <div class="hero detail-hero"><div><div class="card-top"><span class="status {{$g.Status}}">{{$g.StatusName}}</span><span class="meta">{{$g.PlatformName}}</span></div><h1>{{$g.Title}}</h1><p>{{if $g.Organizer}}{{$g.Organizer}}{{else}}Penyelenggara belum dicatat{{end}}</p></div><a class="button primary" href="/giveaways/{{$g.ID}}/edit">Ubah program</a></div>
   {{if and .PastDeadline (eq $g.Status "open")}}<p class="alert" role="status">Batas waktu sudah lewat. Periksa kembali statusnya di sumber asli.</p>{{end}}
   {{if or $g.Category $g.Labels}}<ul class="tags detail-tags">{{if $g.Category}}<li class="category">{{$g.Category}}</li>{{end}}{{range $g.Labels}}<li>{{.Name}}</li>{{end}}</ul>{{end}}
+  {{if .CanManage}}<p><a class="button danger" href="/giveaways/{{$g.ID}}/delete">Hapus program</a></p>{{end}}
   <div class="detail-grid">
     <section class="panel detail"><h2>Ikhtisar</h2>{{if $g.Summary}}<p class="prose">{{$g.Summary}}</p>{{else}}<p class="meta">Ringkasan belum dicatat.</p>{{end}}
       <div class="source-links"><a class="button secondary" rel="noreferrer noopener" target="_blank" href="{{$g.SourceURL}}">Buka sumber asli ↗</a>{{if $g.RulesURL}}<a rel="noreferrer noopener" target="_blank" href="{{$g.RulesURL}}">Aturan resmi ↗</a>{{end}}</div>

@@ -1,6 +1,7 @@
 {{template "app-head" "Katalog"}}
 <body>{{template "app-header" .}}
 <main class="container" id="main">
+  {{if .CanManage}}<a class="breadcrumb" href="/giveaways/trash">Sampah program →</a>{{end}}
   <section class="hero">
     <div><p class="eyebrow"><span class="accent-dot"></span> Katalog tim</p><h1>Pantau program hadiah</h1><p>Lihat hadiah, cara ikut, batas waktu, dan hasil dalam satu tempat.</p></div>
     <a class="button primary" href="/giveaways/new"><span aria-hidden="true">＋</span> Tambah program</a>
