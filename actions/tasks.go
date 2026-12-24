@@ -18,13 +18,13 @@ const accountEligible = `NOT EXISTS (SELECT 1 FROM account_task_exclusions e WHE
 const noMatchingAccounts = `NOT EXISTS (SELECT 1 FROM social_accounts a WHERE ` + matchingAccount + `)`
 
 type Task struct {
-	ID                                                                          int64
-	Revision                                                                    int64
-	CategoryID                                                                  *int64
-	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps, Region string
-	TaskEffort                                                                  string
-	CompletedAt                                                                 *int64
-	Accounts                                                                    []AccountTask `db:"-"`
+	ID                                                                                       int64
+	Revision                                                                                 int64
+	CategoryID                                                                               *int64
+	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps, Region, Eligibility string
+	TaskEffort                                                                               string
+	CompletedAt                                                                              *int64
+	Accounts                                                                                 []AccountTask `db:"-"`
 }
 
 type AccountTask struct {
@@ -33,7 +33,10 @@ type AccountTask struct {
 	CompletedAt *int64
 }
 
-func (t Task) Deadline() string     { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
+func (t Task) Deadline() string { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
+func (t Task) RegionKey() string {
+	return models.TaskRegion(t.Region, t.Title, t.Eligibility, t.EntrySteps)
+}
 func (t Task) PlatformName() string { return (models.Giveaway{Platform: t.Platform}).PlatformName() }
 func (t Task) EntryParts() []models.EntryPart {
 	return (models.Giveaway{EntrySteps: t.EntrySteps, Platform: t.Platform}).EntryParts()
@@ -72,7 +75,7 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`

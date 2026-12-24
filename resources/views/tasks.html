@@ -12,6 +12,7 @@
   <nav class="task-tabs" aria-label="Saring berdasarkan wilayah peserta">
     {{range .RegionTabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}
   </nav>
+  <p class="meta">Jika wilayah tidak disebutkan, instruksi berbahasa Indonesia dikelompokkan ke Indonesia. Ini bukan jaminan kelayakan; periksa aturan sumber.</p>
   {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <section aria-labelledby="pending-title">

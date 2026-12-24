@@ -6,9 +6,9 @@ import (
 	"unicode"
 )
 
-// TaskRegion classifies the recorded eligibility, not the organizer's location.
-// Unclear or missing eligibility stays unclassified rather than implying eligibility.
-func TaskRegion(region string) string {
+// TaskRegion prefers recorded geographic rules. As requested, Indonesian wording
+// is an Indonesia fallback when no explicit geographic rule is recorded.
+func TaskRegion(region string, wording ...string) string {
 	normalize := func(s string) string {
 		return " " + strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
 			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
@@ -30,8 +30,21 @@ func TaskRegion(region string) string {
 	if has("united states", "usa", "u s a", "uk", "united kingdom", "singapore", "singapura", "malaysia", "philippines", "filipina", "australia", "canada", "india", "japan", "jepang", "thailand", "vietnam", "brunei", "europe", "european union", "north america", "new zealand", "south korea", "korea selatan") {
 		return "international"
 	}
-	if has("indonesia", "indonesian", "warga negara indonesia", "wni", "jakarta", "bali", "jawa", "sumatra", "sumatera", "sulawesi", "kalimantan", "papua", "yogyakarta", "surabaya", "bandung", "denpasar", "gianyar") {
+	if has("indonesia", "indonesian", "warga negara indonesia", "wni", "jakarta", "jabodetabek", "bali", "jawa", "sumatra", "sumatera", "sulawesi", "kalimantan", "papua", "yogyakarta", "surabaya", "bandung", "denpasar", "gianyar") {
 		return "indonesia"
+	}
+	// Do not mistake an explicitly worldwide campaign for local merely because
+	// its instructions are translated into Indonesian.
+	text := normalize(region + " " + strings.Join(wording, " "))
+	for _, phrase := range []string{"worldwide", "world wide", "global giveaway", "international giveaway", "seluruh dunia", "all countries", "any country", "non indonesia", "kecuali indonesia", "except indonesia"} {
+		if strings.Contains(text, normalize(phrase)) {
+			return "international"
+		}
+	}
+	for _, word := range []string{"hadiah", "pemenang", "peserta", "syarat", "ketentuan", "unggahan", "komentar", "tebak", "lomba", "menangkan", "dapatkan", "bagikan", "berhadiah", "berdomisili", "wajib", "teman", "akun", "kirim", "pilih", "jawab", "ikuti", "unggah", "undian"} {
+		if strings.Contains(text, normalize(word)) {
+			return "indonesia"
+		}
 	}
 	return "unknown"
 }
