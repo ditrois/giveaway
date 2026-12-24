@@ -16,6 +16,7 @@ type Page struct {
 	Pending, Done           []Group
 	PendingCount, DoneCount int
 	Tabs                    []Tab
+	RegionTabs              []Tab
 	Filtered                bool
 	CanManage               bool
 }
@@ -71,7 +72,7 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(filterURL(effortFilter(r))).WithStatus(http.StatusSeeOther)
+	return web.Redirect("/tasks" + models.ParseTaskFilters(r.URL.Query()).Query()).WithStatus(http.StatusSeeOther)
 }
 
 func render(r *web.Request, problem string, status int) *web.Response {
@@ -80,7 +81,8 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	filter := effortFilter(r)
+	filters := models.ParseTaskFilters(r.URL.Query())
+	filter := filters.Effort
 	var taxa actions.Taxonomy
 	if member.CanManageGiveaways() {
 		taxa, err = actions.Taxa(r)
@@ -88,24 +90,48 @@ func render(r *web.Request, problem string, status int) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	p := Page{CanManage: member.CanManageGiveaways(), Name: member.Name, Problem: problem, Filtered: filter != allFilter,
-		Tabs: []Tab{{Name: "Semua", URL: filterURL(allFilter), Selected: filter == allFilter, Count: len(list)}}}
+	urlFor := func(effort, region string) string {
+		return "/tasks" + (models.TaskFilters{Effort: effort, Region: region}).Query()
+	}
+	regionCounts := make(map[string]int)
+	regionTotal := 0
+	for _, task := range list {
+		if filter == allFilter || filter == filterKey(task.TaskEffort) {
+			regionCounts[models.TaskRegion(task.Region)]++
+			regionTotal++
+		}
+	}
+	effortTotal := 0
+	for _, task := range list {
+		if filters.Region == "all" || models.TaskRegion(task.Region) == filters.Region {
+			effortTotal++
+		}
+	}
+	p := Page{CanManage: member.CanManageGiveaways(), Name: member.Name, Problem: problem, Filtered: filter != allFilter || filters.Region != "all",
+		Tabs:       []Tab{{Name: "Semua", URL: urlFor(allFilter, filters.Region), Selected: filter == allFilter, Count: effortTotal}},
+		RegionTabs: []Tab{{Name: "Semua wilayah", URL: urlFor(filter, "all"), Selected: filters.Region == "all", Count: regionTotal}}}
+	for _, region := range []struct{ key, name string }{{"indonesia", "Indonesia"}, {"international", "Non-Indonesia / Worldwide"}, {"unknown", "Wilayah belum jelas"}} {
+		p.RegionTabs = append(p.RegionTabs, Tab{Name: region.name, URL: urlFor(filter, region.key), Selected: filters.Region == region.key, Count: regionCounts[region.key]})
+	}
 	counts := make(map[string]int)
 	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
 	for _, task := range list {
+		if filters.Region != "all" && models.TaskRegion(task.Region) != filters.Region {
+			continue
+		}
 		counts[task.TaskEffort]++
 		if filter != allFilter && filter != filterKey(task.TaskEffort) {
 			continue
 		}
-		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filterQuery(filter))}
+		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filters.Query())}
 		if member.CanManageGiveaways() {
 			card.CanManage = true
 			card.TaskEfforts, card.Categories = models.TaskEfforts(), taxa.Categories
 			if task.CategoryID != nil {
 				card.PrizeCategoryID = *task.CategoryID
 			}
-			card.ClassifyURL = fmt.Sprintf("/giveaways/%d/classify%s", task.ID, filterQuery(filter))
-			card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, filterQuery(filter))
+			card.ClassifyURL = fmt.Sprintf("/giveaways/%d/classify%s", task.ID, filters.Query())
+			card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, filters.Query())
 		}
 		if task.Done() {
 			done[task.TaskEffort] = append(done[task.TaskEffort], card)
@@ -117,7 +143,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 	}
 	for _, effort := range models.TaskEfforts() {
 		key := filterKey(effort.Value)
-		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: filterURL(key), Selected: key == filter, Count: counts[effort.Value]})
+		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: urlFor(key, filters.Region), Selected: key == filter, Count: counts[effort.Value]})
 		if list := pending[effort.Value]; len(list) > 0 {
 			p.Pending = append(p.Pending, Group{Name: effort.Name, Tasks: list})
 		}

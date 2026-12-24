@@ -3,6 +3,7 @@
     <div class="card-top"><span class="status {{if .Done}}open{{else}}upcoming{{end}}">{{if .Done}}Selesai{{else}}Belum selesai{{end}}</span><span class="meta">{{.PlatformName}}{{if .Organizer}} · {{.Organizer}}{{end}}</span></div>
     <h4><a href="/giveaways/{{.ID}}">{{.Title}}</a></h4>
     <p class="meta">Batas waktu: {{.Deadline}} ({{.TimeZone}})</p>
+    {{if .Region}}<p class="meta">Wilayah: {{.Region}}</p>{{end}}
     {{if .Accounts}}<p class="meta">{{.CompletedAccounts}} dari {{len .Accounts}} akun selesai</p>{{end}}
     {{if .EntrySteps}}<details><summary>Cara ikut</summary><p class="prose">{{template "entry-steps" .EntryParts}}</p></details>{{end}}
   </div>
