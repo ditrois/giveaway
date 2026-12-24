@@ -18,13 +18,13 @@ const accountEligible = `NOT EXISTS (SELECT 1 FROM account_task_exclusions e WHE
 const noMatchingAccounts = `NOT EXISTS (SELECT 1 FROM social_accounts a WHERE ` + matchingAccount + `)`
 
 type Task struct {
-	ID                                                                  int64
-	Revision                                                            int64
-	CategoryID                                                          *int64
-	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps string
-	TaskEffort                                                          string
-	CompletedAt                                                         *int64
-	Accounts                                                            []AccountTask `db:"-"`
+	ID                                                                          int64
+	Revision                                                                    int64
+	CategoryID                                                                  *int64
+	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps, Region string
+	TaskEffort                                                                  string
+	CompletedAt                                                                 *int64
+	Accounts                                                                    []AccountTask `db:"-"`
 }
 
 type AccountTask struct {
@@ -72,7 +72,7 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`

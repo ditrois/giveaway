@@ -9,6 +9,9 @@
   <nav class="task-tabs" aria-label="Saring berdasarkan jenis tugas">
     {{range .Tabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}
   </nav>
+  <nav class="task-tabs" aria-label="Saring berdasarkan wilayah peserta">
+    {{range .RegionTabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}
+  </nav>
   {{if .Problem}}<p class="alert" role="alert">{{.Problem}}</p>{{end}}
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <section aria-labelledby="pending-title">

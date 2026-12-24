@@ -120,11 +120,7 @@ func Trash(r *web.Request) *web.Response {
 }
 
 func taskReturnURL(r *web.Request) string {
-	filter := r.URL.Query().Get("effort")
-	if filter != "all" && filter != "ungrouped" && (filter == "" || !actions.HasOption(models.TaskEfforts(), filter)) {
-		filter = "basic"
-	}
-	return "/tasks?effort=" + filter
+	return "/tasks" + models.ParseTaskFilters(r.URL.Query()).Query()
 }
 
 func managementError(err error) *web.Response {
