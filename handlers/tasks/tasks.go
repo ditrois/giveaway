@@ -20,8 +20,14 @@ type Page struct {
 	ResultsURL              string
 	Tabs                    []Tab
 	RegionTabs              []Tab
+	MetricGroups            []FilterGroup
 	Filtered                bool
 	CanManage               bool
+}
+
+type FilterGroup struct {
+	Name string
+	Tabs []Tab
 }
 
 type Group struct {
@@ -96,7 +102,7 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		return web.Fail(err)
 	}
 	filters := models.ParseTaskFilters(r.URL.Query())
-	filter := filters.Effort
+
 	var taxa actions.Taxonomy
 	if member.CanManageGiveaways() {
 		taxa, err = actions.Taxa(r)
@@ -104,37 +110,51 @@ func render(r *web.Request, problem string, status int) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	urlFor := func(effort, region string) string {
-		return "/tasks" + (models.TaskFilters{Effort: effort, Region: region}).Query()
-	}
-	regionCounts := make(map[string]int)
-	regionTotal := 0
-	for _, task := range list {
-		if filter == allFilter || filter == filterKey(task.TaskEffort) {
-			regionCounts[task.RegionKey()]++
-			regionTotal++
+	// Faceted counts apply every selected filter except the current dimension.
+	// Each giveaway is counted once, regardless of the member's social accounts.
+	tabs := func(options []models.Option, dimension string) []Tab {
+		var result []Tab
+		for _, option := range options {
+			candidate := filters
+			switch dimension {
+			case "effort":
+				candidate.Effort = option.Value
+			case "region":
+				candidate.Region = option.Value
+			case "prize":
+				candidate.Prize = option.Value
+			case "winners":
+				candidate.Winners = option.Value
+			case "follows":
+				candidate.Follows = option.Value
+			}
+			count := 0
+			for _, task := range list {
+				if matches(task, candidate) {
+					count++
+				}
+			}
+			result = append(result, Tab{Name: option.Name, URL: "/tasks" + candidate.Query(), Selected: candidate == filters, Count: count})
 		}
+		return result
 	}
-	effortTotal := 0
-	for _, task := range list {
-		if filters.Region == "all" || task.RegionKey() == filters.Region {
-			effortTotal++
-		}
+	effortOptions := []models.Option{{Value: allFilter, Name: "Semua"}}
+	for _, option := range models.TaskEfforts() {
+		effortOptions = append(effortOptions, models.Option{Value: filterKey(option.Value), Name: option.Name})
 	}
-	p := Page{CanManage: member.CanManageGiveaways(), Name: member.Name, Problem: problem, Filtered: filter != allFilter || filters.Region != "all",
-		Tabs:       []Tab{{Name: "Semua", URL: urlFor(allFilter, filters.Region), Selected: filter == allFilter, Count: effortTotal}},
-		RegionTabs: []Tab{{Name: "Semua wilayah", URL: urlFor(filter, "all"), Selected: filters.Region == "all", Count: regionTotal}}}
-	for _, region := range []struct{ key, name string }{{"indonesia", "Indonesia"}, {"international", "Non-Indonesia / Worldwide"}, {"unknown", "Wilayah belum jelas"}} {
-		p.RegionTabs = append(p.RegionTabs, Tab{Name: region.name, URL: urlFor(filter, region.key), Selected: filters.Region == region.key, Count: regionCounts[region.key]})
+	p := Page{CanManage: member.CanManageGiveaways(), Name: member.Name, Problem: problem,
+		Filtered:   filters.Effort != allFilter || filters.Region != "all" || filters.Prize != "all" || filters.Winners != "all" || filters.Follows != "all",
+		Tabs:       tabs(effortOptions, "effort"),
+		RegionTabs: tabs([]models.Option{{Value: "all", Name: "Semua wilayah"}, {Value: "indonesia", Name: "Indonesia"}, {Value: "international", Name: "Non-Indonesia / Worldwide"}, {Value: "unknown", Name: "Wilayah belum jelas"}}, "region"),
+		MetricGroups: []FilterGroup{
+			{Name: "Estimasi total hadiah", Tabs: tabs(models.PrizeFilters(), "prize")},
+			{Name: "Total pemenang", Tabs: tabs(models.WinnerFilters(), "winners")},
+			{Name: "Total follow yang diperlukan", Tabs: tabs(models.FollowFilters(), "follows")},
+		},
 	}
-	counts := make(map[string]int)
 	var pending, done []actions.Task
 	for _, task := range list {
-		if filters.Region != "all" && task.RegionKey() != filters.Region {
-			continue
-		}
-		counts[task.TaskEffort]++
-		if filter != allFilter && filter != filterKey(task.TaskEffort) {
+		if !matches(task, filters) {
 			continue
 		}
 		if task.Done() {
@@ -142,10 +162,6 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		} else {
 			pending = append(pending, task)
 		}
-	}
-	for _, effort := range models.TaskEfforts() {
-		key := filterKey(effort.Value)
-		p.Tabs = append(p.Tabs, Tab{Name: effort.Name, URL: urlFor(key, filters.Region), Selected: key == filter, Count: counts[effort.Value]})
 	}
 	p.PendingCount, p.DoneCount = len(pending), len(done)
 	pendingPage := models.ClampPage(models.PageNumber(r.URL.Query(), "page"), len(pending))
@@ -190,4 +206,12 @@ func filterKey(effort string) string {
 		return ungroupedFilter
 	}
 	return effort
+}
+
+func matches(task actions.Task, f models.TaskFilters) bool {
+	return (f.Effort == allFilter || f.Effort == filterKey(task.TaskEffort)) &&
+		(f.Region == "all" || f.Region == task.RegionKey()) &&
+		(f.Prize == "all" || f.Prize == task.PrizeKey()) &&
+		(f.Winners == "all" || f.Winners == task.WinnerKey()) &&
+		(f.Follows == "all" || f.Follows == task.FollowKey())
 }

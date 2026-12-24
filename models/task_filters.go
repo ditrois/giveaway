@@ -49,7 +49,25 @@ func TaskRegion(region string, wording ...string) string {
 	return "unknown"
 }
 
-type TaskFilters struct{ Effort, Region string }
+type TaskFilters struct{ Effort, Region, Prize, Winners, Follows string }
+
+func PrizeFilters() []Option {
+	return []Option{{Value: "all", Name: "Semua"}, {Value: "lte-1m", Name: "≤ 1 jt"}, {Value: "1m-10m", Name: "> 1 jt & ≤ 10 jt"}, {Value: "gt-10m", Name: "> 10 jt"}}
+}
+func WinnerFilters() []Option {
+	return []Option{{Value: "all", Name: "Semua"}, {Value: "1", Name: "1"}, {Value: "2-5", Name: "2–5"}, {Value: "6-10", Name: "6–10"}, {Value: "gt-10", Name: ">10"}}
+}
+func FollowFilters() []Option {
+	return []Option{{Value: "all", Name: "Semua"}, {Value: "1", Name: "1"}, {Value: "2", Name: "2"}, {Value: "3-5", Name: "3–5"}, {Value: "gt-5", Name: ">5"}}
+}
+func knownFilter(value string, options []Option) string {
+	for _, option := range options {
+		if option.Value == value {
+			return value
+		}
+	}
+	return "all"
+}
 
 func ParseTaskFilters(q url.Values) TaskFilters {
 	f := TaskFilters{Effort: "basic", Region: "all"}
@@ -67,13 +85,21 @@ func ParseTaskFilters(q url.Values) TaskFilters {
 	case "indonesia", "international", "unknown":
 		f.Region = q.Get("region")
 	}
+	f.Prize = knownFilter(q.Get("prize"), PrizeFilters())
+	f.Winners = knownFilter(q.Get("winners"), WinnerFilters())
+	f.Follows = knownFilter(q.Get("follows"), FollowFilters())
 	return f
 }
 
 func (f TaskFilters) Query() string {
 	q := url.Values{"effort": {f.Effort}}
-	if f.Region != "all" {
+	if f.Region != "" && f.Region != "all" {
 		q.Set("region", f.Region)
+	}
+	for key, value := range map[string]string{"prize": f.Prize, "winners": f.Winners, "follows": f.Follows} {
+		if value != "" && value != "all" {
+			q.Set(key, value)
+		}
 	}
 	return "?" + q.Encode()
 }

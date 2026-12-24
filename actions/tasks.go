@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/ditrois/giveaway/models"
 	"go.laravel.com/date"
@@ -22,6 +24,8 @@ type Task struct {
 	Revision                                                                                 int64
 	CategoryID                                                                               *int64
 	Title, Organizer, SourceURL, Platform, EndsAt, TimeZone, EntrySteps, Region, Eligibility string
+	PrizeValue                                                                               string
+	WinnerCount, EstimatedPrizeIDR, RequiredFollowCount                                      *int64
 	TaskEffort                                                                               string
 	CompletedAt                                                                              *int64
 	Accounts                                                                                 []AccountTask `db:"-"`
@@ -36,6 +40,32 @@ type AccountTask struct {
 func (t Task) Deadline() string { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
 func (t Task) RegionKey() string {
 	return models.TaskRegion(t.Region, t.Title, t.Eligibility, t.EntrySteps)
+}
+func (t Task) TotalPrize() *int64 {
+	return models.TotalPrizeIDR(t.EstimatedPrizeIDR, t.PrizeValue, t.WinnerCount)
+}
+func (t Task) FollowCount() *int64 {
+	return models.RequiredFollows(t.RequiredFollowCount, t.EntrySteps)
+}
+func (t Task) PrizeKey() string  { return models.PrizeBucket(t.TotalPrize()) }
+func (t Task) WinnerKey() string { return models.WinnerBucket(t.WinnerCount) }
+func (t Task) FollowKey() string { return models.FollowBucket(t.FollowCount()) }
+func (t Task) MetricSummary() string {
+	var parts []string
+	if n := t.TotalPrize(); n != nil {
+		digits := fmt.Sprint(*n)
+		for i := len(digits) - 3; i > 0; i -= 3 {
+			digits = digits[:i] + "." + digits[i:]
+		}
+		parts = append(parts, "Estimasi total hadiah: Rp"+digits)
+	}
+	if t.WinnerCount != nil {
+		parts = append(parts, fmt.Sprintf("%d pemenang", *t.WinnerCount))
+	}
+	if n := t.FollowCount(); n != nil {
+		parts = append(parts, fmt.Sprintf("%d akun wajib diikuti", *n))
+	}
+	return strings.Join(parts, " · ")
 }
 func (t Task) PlatformName() string { return (models.Giveaway{Platform: t.Platform}).PlatformName() }
 func (t Task) EntryParts() []models.EntryPart {
@@ -75,7 +105,7 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,g.prize_value,g.winner_count,g.estimated_prize_idr,g.required_follow_count,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`

@@ -13,6 +13,13 @@
     {{range .RegionTabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}
   </nav>
   <p class="meta">Jika wilayah tidak disebutkan, instruksi berbahasa Indonesia dikelompokkan ke Indonesia. Ini bukan jaminan kelayakan; periksa aturan sumber.</p>
+  {{range .MetricGroups}}
+  <section class="task-filter-group" aria-label="{{.Name}}">
+    <h2 class="field-label">{{.Name}}</h2>
+    <nav class="task-tabs" aria-label="Saring: {{.Name}}">{{range .Tabs}}<a href="{{.URL}}"{{if .Selected}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}</nav>
+  </section>
+  {{end}}
+  <p class="meta">Nilai yang belum jelas hanya masuk tab Semua. Estimasi hadiah dalam rupiah; follow menghitung akun wajib, bukan teman yang ditandai. Rincian dapat dilengkapi melalui Ubah program.</p>
   <p class="meta task-rules">Gunakan beberapa akun hanya jika aturan program mengizinkannya.</p>
   <p id="task-update-feedback" class="meta" role="status" hidden></p>
   {{template "task-results" .}}
