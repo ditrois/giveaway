@@ -10,6 +10,7 @@ import (
 
 	"github.com/ditrois/giveaway/actions"
 	"github.com/ditrois/giveaway/models"
+	"github.com/ditrois/giveaway/workspace"
 	"go.laravel.com/date"
 	"go.laravel.com/web"
 )
@@ -21,6 +22,7 @@ type IndexPage struct {
 	Statuses, Platforms []models.Option
 	Previous, Next      string
 	HasFilters          bool
+	CanManage           bool
 }
 
 type FormPage struct {
@@ -32,11 +34,13 @@ type FormPage struct {
 	Chosen              map[int64]bool
 	CategoryID          int64
 	ID                  int64
+	CanClassify         bool
 }
 
 type ShowPage struct {
 	Giveaway     models.Giveaway
 	PastDeadline bool
+	CanManage    bool
 }
 
 func Index(r *web.Request) *web.Response {
@@ -65,7 +69,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	p := IndexPage{Taxonomy: taxa, Filters: f, Rows: rows, Statuses: models.Statuses(), Platforms: models.Platforms(),
+	p := IndexPage{CanManage: workspace.Current(r).CanManageGiveaways(), Taxonomy: taxa, Filters: f, Rows: rows, Statuses: models.Statuses(), Platforms: models.Platforms(),
 		HasFilters: f.Q != "" || f.Status != "" || f.Platform != "" || f.Category != 0 || f.Label != 0}
 	if f.Page > 1 {
 		p.Previous = pageURL(f, f.Page-1)
@@ -85,7 +89,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.View("show", ShowPage{Giveaway: g, PastDeadline: g.DeadlineUnix != nil && *g.DeadlineUnix < date.Now(r).Unix()})
+	return web.View("show", ShowPage{CanManage: workspace.Current(r).CanManageGiveaways(), Giveaway: g, PastDeadline: g.DeadlineUnix != nil && *g.DeadlineUnix < date.Now(r).Unix()})
 }
 
 func Create(r *web.Request) *web.Response {
@@ -141,6 +145,15 @@ func save(r *web.Request, id int64) *web.Response {
 	if len(problems) > 0 {
 		return form(r, id, input, problems, http.StatusUnprocessableEntity)
 	}
+	if id != 0 && !workspace.Current(r).CanManageGiveaways() {
+		existing, err := actions.Find(r, id)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if existing.TaskEffort != g.TaskEffort || !sameCategory(existing.CategoryID, g.CategoryID) {
+			return web.Abort(http.StatusForbidden)
+		}
+	}
 	g.ID = id
 	saved, err := actions.Save(r, g, labelIDs)
 	if errors.Is(err, actions.ErrStale) {
@@ -167,7 +180,7 @@ func form(r *web.Request, id int64, input actions.Input, problems []string, stat
 		}
 	}
 	category, _ := strconv.ParseInt(input.Category, 10, 64)
-	return web.View("form", FormPage{Taxonomy: taxa, Input: input, Statuses: models.Statuses(), Platforms: models.Platforms(), TaskEfforts: models.TaskEfforts(), Problems: problems, Chosen: chosen, CategoryID: category, ID: id}).WithStatus(status)
+	return web.View("form", FormPage{CanClassify: id == 0 || workspace.Current(r).CanManageGiveaways(), Taxonomy: taxa, Input: input, Statuses: models.Statuses(), Platforms: models.Platforms(), TaskEfforts: models.TaskEfforts(), Problems: problems, Chosen: chosen, CategoryID: category, ID: id}).WithStatus(status)
 }
 
 func pageURL(f actions.Filters, page int) string {
@@ -188,4 +201,11 @@ func pageURL(f actions.Filters, page int) string {
 		values.Set("label", strconv.FormatInt(f.Label, 10))
 	}
 	return "/?" + values.Encode()
+}
+
+func sameCategory(a, b *int64) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
 }

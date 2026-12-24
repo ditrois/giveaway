@@ -47,7 +47,7 @@ In **Akun saya**, use **Kecualikan jenis tugas** to omit selected task types for
 
 ## Operations
 
-Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and set a unique shared password at least 8 bytes long (16 or more recommended; never `password`). The app provides one shared-password sign-in form. Anyone with that password can select any name, so the name is for tracking and is not independent proof of identity. Use individual authentication or an additional access layer if stronger identity controls are needed. Every signed-in member can edit the shared catalogue. Put SQLite on a persistent volume and back it up with a consistent snapshot rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. Production releases use the CI-gated, Giveaway-only OVH receiver described in [operations](ops/README.md). The persistent SQLite database is backed up and restore-checked offsite before migration. Release retention keeps current plus two verified successful rollbacks.
+Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and set a unique shared password at least 8 bytes long (16 or more recommended; never `password`). The app provides one shared-password sign-in form. Anyone with that password can select any name, so the name is for tracking and is not independent proof of identity. Use individual authentication or an additional access layer if stronger identity controls are needed. Every signed-in member can edit catalogue details; only the Jyo session can change existing program categories/task groups, soft-delete, or restore programs. Put SQLite on a persistent volume and back it up with a consistent snapshot rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. Production releases use the CI-gated, Giveaway-only OVH receiver described in [operations](ops/README.md). The persistent SQLite database is backed up and restore-checked offsite before migration. Release retention keeps current plus two verified successful rollbacks.
 
 ## Verify
 
@@ -57,3 +57,9 @@ go test -race ./...
 go vet ./...
 CGO_ENABLED=0 go build -trimpath -o bin/giveaway .
 ```
+
+### Pengelolaan program oleh Jyo
+
+Di kartu tugas, **Kelola program** memungkinkan sesi Jyo mengubah jenis tugas dan kategori hadiah tanpa mengubah aturan, label, tenggat, atau progres anggota. **Hapus program** meminta konfirmasi, lalu menyembunyikan program dari katalog dan tugas semua anggota tanpa menghapus data. Sesi Jyo dapat memulihkannya di `/giveaways/trash`; program kedaluwarsa tetap tidak muncul sebagai tugas aktif. Riwayat penyelesaian dan pengecualian akun tetap tersimpan.
+
+Endpoint pengelolaan dan perubahan klasifikasi melalui editor dilindungi di server untuk sesi `jyo`. Kata sandi bersama tetap memungkinkan pemegangnya memilih nama Jyo; ini pembatasan berdasarkan sesi nama, bukan verifikasi identitas individual. Migrasi menambahkan `deleted_at` nullable dan tidak menghapus atau menyemai ulang data.

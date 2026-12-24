@@ -1,0 +1,10 @@
+{{template "app-head" "Sampah program"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <a class="breadcrumb" href="/tasks">← Tugas saya</a>
+  <div class="page-heading"><p class="eyebrow">Hanya Jyo</p><h1>Sampah program</h1><p>Program di sini disembunyikan dari seluruh tim. Pemulihan mempertahankan batas waktu, kategori, dan riwayat penyelesaian.</p></div>
+  {{range .Rows}}<article class="panel detail"><h2>{{.Title}}</h2><p class="meta">{{.Organizer}} · {{.StatusName}}<br>Dihapus: {{.DeletedDisplay}}</p>
+    <form method="post" action="/giveaways/{{.ID}}/restore">{{csrfField}}<input type="hidden" name="revision" value="{{.Revision}}"><button class="button secondary" type="submit">Pulihkan program</button></form>
+  </article>{{else}}<div class="empty panel"><h2>Sampah kosong</h2><p>Belum ada program yang dihapus di halaman ini.</p></div>{{end}}
+  {{if or .Previous .Next}}<nav class="pagination" aria-label="Halaman sampah">{{if .Previous}}<a class="button secondary" href="{{.Previous}}">← Sebelumnya</a>{{end}}{{if .Next}}<a class="button secondary" href="{{.Next}}">Berikutnya →</a>{{end}}</nav>{{end}}
+</main>{{template "app-foot"}}

@@ -17,6 +17,7 @@ type Page struct {
 	PendingCount, DoneCount int
 	Tabs                    []Tab
 	Filtered                bool
+	CanManage               bool
 }
 
 type Group struct {
@@ -26,7 +27,12 @@ type Group struct {
 
 type TaskCard struct {
 	actions.Task
-	Action string
+	Action                 string
+	CanManage              bool
+	TaskEfforts            []models.Option
+	Categories             []models.Taxon
+	PrizeCategoryID        int64
+	ClassifyURL, DeleteURL string
 }
 
 type Tab struct {
@@ -75,7 +81,14 @@ func render(r *web.Request, problem string, status int) *web.Response {
 		return web.Fail(err)
 	}
 	filter := effortFilter(r)
-	p := Page{Name: member.Name, Problem: problem, Filtered: filter != allFilter,
+	var taxa actions.Taxonomy
+	if member.CanManageGiveaways() {
+		taxa, err = actions.Taxa(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+	}
+	p := Page{CanManage: member.CanManageGiveaways(), Name: member.Name, Problem: problem, Filtered: filter != allFilter,
 		Tabs: []Tab{{Name: "Semua", URL: filterURL(allFilter), Selected: filter == allFilter, Count: len(list)}}}
 	counts := make(map[string]int)
 	pending, done := make(map[string][]TaskCard), make(map[string][]TaskCard)
@@ -85,6 +98,15 @@ func render(r *web.Request, problem string, status int) *web.Response {
 			continue
 		}
 		card := TaskCard{Task: task, Action: fmt.Sprintf("/tasks/%d%s", task.ID, filterQuery(filter))}
+		if member.CanManageGiveaways() {
+			card.CanManage = true
+			card.TaskEfforts, card.Categories = models.TaskEfforts(), taxa.Categories
+			if task.CategoryID != nil {
+				card.PrizeCategoryID = *task.CategoryID
+			}
+			card.ClassifyURL = fmt.Sprintf("/giveaways/%d/classify%s", task.ID, filterQuery(filter))
+			card.DeleteURL = fmt.Sprintf("/giveaways/%d/delete%s", task.ID, filterQuery(filter))
+		}
 		if task.Done() {
 			done[task.TaskEffort] = append(done[task.TaskEffort], card)
 			p.DoneCount++

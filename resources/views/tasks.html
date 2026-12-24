@@ -1,6 +1,7 @@
 {{template "app-head" "Tugas saya"}}
 <body>{{template "app-header" .}}
 <main class="container reading" id="main">
+  {{if .CanManage}}<a class="breadcrumb" href="/giveaways/trash">Sampah program →</a>{{end}}
   <section class="hero">
     <div><p class="eyebrow"><span class="accent-dot"></span> Daftar tugas pribadi</p><h1>Tugas saya</h1><p>{{.Name}}, program berikut sedang menerima peserta. Ikuti petunjuk di sumber asli, lalu tandai tugas selesai di sini.</p></div>
     <a class="button secondary" href="/settings/accounts">Kelola akun</a>

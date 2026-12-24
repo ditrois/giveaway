@@ -19,6 +19,8 @@ const memberKey = "giveaway.member"
 
 type Member struct{ ID, Name string }
 
+func (m Member) CanManageGiveaways() bool { return m.ID == "jyo" }
+
 func Members() []Member {
 	return []Member{{"jyo", "Jyo"}, {"devi", "Devi"}, {"prema", "Prema"}, {"ersa", "Ersa"}}
 }
@@ -93,6 +95,13 @@ func RequireMember(r *web.Request, next web.Next) *web.Response {
 func GuestsOnly(r *web.Request, next web.Next) *web.Response {
 	if Current(r).ID != "" {
 		return web.Redirect("/tasks").WithStatus(http.StatusSeeOther)
+	}
+	return next(r)
+}
+
+func RequireJyo(r *web.Request, next web.Next) *web.Response {
+	if !Current(r).CanManageGiveaways() {
+		return web.Abort(http.StatusForbidden)
 	}
 	return next(r)
 }
