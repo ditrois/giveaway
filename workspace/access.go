@@ -49,13 +49,13 @@ func ValidateConfiguration(app *laravel.Registrar) error {
 	password := app.Env().String(PasswordKey, "")
 	host := strings.Trim(cfg.Server.Host, "[]")
 	loopback := host == "localhost" || net.ParseIP(host).IsLoopback()
-	if len(password) >= 16 && len(password) <= 256 {
+	if len(password) >= 8 && len(password) <= 256 && !strings.EqualFold(password, "password") {
 		return nil
 	}
 	if cfg.App.Env == config.Local && loopback && len(password) <= 256 {
 		return nil
 	}
-	return errors.New("GIVEAWAY_SHARED_PASSWORD harus sepanjang 16–256 bita di luar pengembangan lokal pada alamat loopback")
+	return errors.New("GIVEAWAY_SHARED_PASSWORD harus sepanjang 8–256 bita dan bukan kata sandi bawaan di luar pengembangan lokal pada alamat loopback")
 }
 
 func (a Access) Matches(password string) bool {
