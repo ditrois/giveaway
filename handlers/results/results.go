@@ -9,6 +9,7 @@ import (
 	"github.com/ditrois/giveaway/actions"
 	"github.com/ditrois/giveaway/models"
 	"github.com/ditrois/giveaway/workspace"
+	"go.laravel.com/validation"
 	"go.laravel.com/web"
 )
 
@@ -76,7 +77,7 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	f := actions.ResultInput{Revision: g.Revision, State: review.State, TeamOutcome: review.TeamOutcome, Notes: review.Notes, ResultsURL: g.ResultsURL, WinnerDetails: g.WinnerDetails}
+	f := actions.ResultInput{Revision: g.Revision, State: review.State, TeamOutcome: review.TeamOutcome, Notes: review.Notes, ResultsURL: g.ResultsURL, WinnerDetails: g.WinnerDetails, AnnouncedAt: validation.Sometimes[*string]{Value: &g.AnnouncedAt, Present: true}}
 	return form(r, g, f, nil, http.StatusOK)
 }
 
@@ -97,6 +98,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Abort(http.StatusBadRequest)
 	}
 	f, problems := actions.ValidateResult(f)
+	problems = append(problems, actions.ValidateResultSchedule(g, f)...)
 	if len(problems) > 0 {
 		return form(r, g, f, problems, http.StatusUnprocessableEntity)
 	}

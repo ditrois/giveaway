@@ -36,6 +36,7 @@ type Giveaway struct {
 	TimeZone            string
 	StartsUnix          *int64
 	DeadlineUnix        *int64
+	AnnouncedUnix       *int64
 	RulesURL            string
 	ResultsURL          string
 	WinnerDetails       string
