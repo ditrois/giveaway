@@ -67,6 +67,8 @@ Daftar diurutkan menurut batas waktu paling awal, memiliki pagination 24 program
 
 Catatan hasil dan tautan lama tetap digunakan, tidak disalin atau dihapus oleh migrasi. Menyimpan pemeriksaan tidak mengubah status program, tenggat, akun, atau penyelesaian peserta. Pengeditan bukti/daftar pemenang lewat editor katalog membuka kembali pemeriksaan; perubahan biasa yang tidak menyentuh hasil mempertahankan pemeriksaan. Konflik penyimpanan antaranggota ditolak, bukan menimpa perubahan orang lain. Tidak ada pengambilan hasil otomatis dari Instagram.
 
+Setiap kartu antrean langsung menampilkan nama anggota, platform, dan akun yang pernah selesai pada program tersebut. Akun yang belum selesai tidak disertakan; akun arsip tetap terlihat. Riwayat lama tanpa akun tertentu diberi label terpisah, bukan ditebak sebagai akun sosial. Data peserta diambil sekaligus untuk halaman yang sedang dibuka, tanpa kueri per kartu.
+
 Hasil juga dapat dicatat dari rincian katalog untuk program yang sudah berakhir meskipun belum ada penyelesaian tim; program tersebut tidak dimasukkan ke antrean bersama.
 
 Migrasi `000013_create_giveaway_results` hanya menambah tabel pemeriksaan. Jalankan migrasi biasa setelah backup sebelum mengaktifkan rilis; jangan gunakan seed/reset database. Semua giveaway, label, akun, pengecualian, dan progres yang ada dipertahankan.
