@@ -38,9 +38,11 @@ type FormPage struct {
 }
 
 type ShowPage struct {
-	Giveaway     models.Giveaway
-	PastDeadline bool
-	CanManage    bool
+	Giveaway        models.Giveaway
+	Result          models.GiveawayResult
+	CanRecordResult bool
+	PastDeadline    bool
+	CanManage       bool
 }
 
 func Index(r *web.Request) *web.Response {
@@ -84,7 +86,15 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.View("show", ShowPage{CanManage: workspace.Current(r).CanManageGiveaways(), Giveaway: g, PastDeadline: g.DeadlineUnix != nil && *g.DeadlineUnix < date.Now(r).Unix()})
+	result, err := actions.FindResult(r, id)
+	if err != nil {
+		return web.Fail(err)
+	}
+	eligible, err := actions.ResultEligible(r, id)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return web.View("show", ShowPage{Result: result, CanRecordResult: eligible, CanManage: workspace.Current(r).CanManageGiveaways(), Giveaway: g, PastDeadline: g.DeadlineUnix != nil && *g.DeadlineUnix < date.Now(r).Unix()})
 }
 
 func Create(r *web.Request) *web.Response {

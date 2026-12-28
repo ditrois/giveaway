@@ -1,0 +1,19 @@
+{{template "app-head" "Cek pemenang"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <section class="hero"><div><p class="eyebrow">Tugas bersama tim</p><h1>Cek pemenang</h1><p>Kumpulkan hasil giveaway yang sudah berakhir dan pernah diselesaikan oleh minimal satu anggota tim. Satu program hanya muncul sekali, meskipun diikuti beberapa akun.</p></div></section>
+  <nav class="task-tabs" aria-label="Status pemeriksaan pemenang">{{range .Tabs}}<a href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}</nav>
+  <p class="hint">Urutan batas waktu paling awal. “Belum diumumkan” tetap di Perlu dicek; hasil tim tidak ditentukan otomatis.</p>
+  <div class="results-heading"><h2>Daftar pemeriksaan</h2><p class="meta">{{.Pages.Total}} program</p></div>
+  <div class="task-list">
+    {{range .Rows}}<article class="panel task"><div class="task-info">
+      <span class="status">{{.StateName}}</span><h3><a href="/giveaways/{{.ID}}">{{.Title}}</a></h3>
+      <p class="meta">{{.Organizer}} · {{.MemberCount}} anggota pernah selesai</p>
+      <p class="meta">Batas waktu: {{.Deadline}}{{if .EndsAt}} · {{.TimeZone}}{{end}}</p>
+      {{if eq .State "recorded"}}<p class="meta">{{.OutcomeName}}</p>{{end}}
+      {{if or .WinnerDetails .ResultsURL}}<p class="hint">Sudah ada catatan hasil di katalog.</p>{{end}}
+    </div><div class="task-actions"><a class="button primary" href="/giveaways/{{.ID}}/results">{{if eq .State "recorded"}}Lihat / ubah hasil{{else}}Periksa hasil{{end}}</a></div></article>
+    {{else}}<div class="panel empty"><h3>Tidak ada program pada filter ini</h3><p>Program masuk setelah berakhir dan ada minimal satu tugas selesai. Draf, program dibatalkan, dan program dihapus tidak disertakan.</p></div>{{end}}
+  </div>
+  {{template "pagination" .Pages}}
+</main>{{template "app-foot"}}

@@ -1,0 +1,24 @@
+{{template "app-head" "Catat pemenang"}}
+<body>{{template "app-header" .}}
+<main class="container reading" id="main">
+  <a class="breadcrumb" href="/hasil">← Cek pemenang</a>
+  <div class="page-heading"><p class="eyebrow">Hasil giveaway</p><h1>{{.Giveaway.Title}}</h1><p>Catat nama akun publik dan bukti dari penyelenggara. Jangan simpan nomor telepon, alamat, atau data kontak pemenang.</p>
+    <div class="source-links"><a href="{{.Giveaway.SourceURL}}" target="_blank" rel="noopener noreferrer">Buka unggahan asli ↗</a><a href="/giveaways/{{.Giveaway.ID}}">Rincian program</a>{{if .Giveaway.ResultsURL}}<a href="{{.Giveaway.ResultsURL}}" target="_blank" rel="noopener noreferrer">Bukti yang tersimpan ↗</a>{{end}}</div>
+  </div>
+  {{if .Saved}}<p class="alert" role="status">Hasil pemeriksaan disimpan. {{if eq .Input.State "waiting"}}Program tetap di antrean Perlu dicek.{{end}}</p>{{end}}
+  {{if .Problems}}<div class="alert" role="alert"><strong>Hasil belum dapat disimpan</strong><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+  <section class="panel detail result-history"><h2>Riwayat keikutsertaan yang selesai</h2>{{if .Participants}}<ul>{{range .Participants}}<li><strong>{{.MemberName}}</strong>{{if .Handle}} · {{.PlatformName}} @{{.Handle}}{{else}} · penyelesaian lama tanpa akun tertentu{{end}}</li>{{end}}</ul>{{else}}<p class="meta">Belum ada penyelesaian tersimpan. Hasil bisa dicatat, tetapi program tidak masuk antrean tugas tim.</p>{{end}}<p class="hint">Riwayat akun yang diarsipkan tetap disertakan. Ini bukan bukti bahwa peserta menang.</p>
+    {{if .Giveaway.AnnouncedAt}}<p class="meta">Jadwal pengumuman: {{.Giveaway.AnnouncementDisplay}} · {{.Giveaway.TimeZone}}</p>{{end}}
+    {{if .Result.CheckedAt}}<p class="meta">Terakhir diperiksa oleh {{.Result.CheckerName}} · {{.Result.CheckedDisplay}} · {{.Result.StateName}}</p>{{end}}
+  </section>
+  <form class="editor" method="post" action="/giveaways/{{.Giveaway.ID}}/results">{{csrfField}}<input type="hidden" name="revision" value="{{.Input.Revision}}">
+    <fieldset class="panel"><legend>Pemeriksaan pengumuman</legend><div class="fields">
+      <label>Status pemeriksaan<select name="state" required>{{range .States}}<option value="{{.Value}}"{{if eq .Value $.Input.State}} selected{{end}}>{{.Name}}</option>{{end}}</select><span class="hint">Jika hasil belum lengkap, pilih Belum diumumkan agar tetap di Perlu dicek. Pilih Belum diperiksa untuk membuka kembali tugas.</span></label>
+      <label>Hasil untuk tim<select name="team_outcome" required>{{range .Outcomes}}<option value="{{.Value}}"{{if eq .Value $.Input.TeamOutcome}} selected{{end}}>{{.Name}}</option>{{end}}</select><span class="hint">Biarkan Belum diketahui jika pengumuman belum lengkap. Jangan menyimpulkan tim kalah hanya karena satu akun tidak terlihat.</span></label>
+      <label class="wide">Tautan bukti pengumuman<input type="url" name="results_url" maxlength="2048" value="{{.Input.ResultsURL}}" placeholder="https://www.instagram.com/p/…/"><span class="hint">Wajib jika pemenang dicatat. Gunakan pengumuman resmi, bukan dugaan dari komentar peserta.</span></label>
+      <label class="wide">Nama / akun pemenang dan hadiah<textarea name="winner_details" rows="6" maxlength="4000" placeholder="@namaakun — hadiah / peringkat&#10;Satu pemenang per baris. Tandai jika daftar baru sebagian.">{{.Input.WinnerDetails}}</textarea><span class="hint">Boleh lebih dari satu pemenang. Jika anggota tim menang, sebutkan akun dan pemiliknya secara jelas di sini.</span></label>
+      <label class="wide">Catatan pemeriksaan<textarea name="notes" rows="4" maxlength="4000" placeholder="Misalnya: belum ada pengumuman, daftar pemenang sebagian, atau Story pengumuman sudah tidak tersedia.">{{.Input.Notes}}</textarea><span class="hint">Wajib untuk Hasil tidak tersedia. Catatan ini terpisah dari catatan program dan tidak mengubah tugas yang sudah selesai.</span></label>
+    </div></fieldset>
+    <div class="form-actions"><a class="button secondary" href="/hasil">Kembali ke daftar</a><button class="button primary" type="submit">Simpan pemeriksaan</button></div>
+  </form>
+</main>{{template "app-foot"}}

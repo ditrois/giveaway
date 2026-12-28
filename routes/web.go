@@ -4,6 +4,7 @@ import (
 	"github.com/ditrois/giveaway/handlers/accounts"
 	"github.com/ditrois/giveaway/handlers/giveaways"
 	"github.com/ditrois/giveaway/handlers/inbox"
+	"github.com/ditrois/giveaway/handlers/results"
 	"github.com/ditrois/giveaway/handlers/sessions"
 	"github.com/ditrois/giveaway/handlers/tasks"
 	"github.com/ditrois/giveaway/handlers/taxonomy"
@@ -33,6 +34,9 @@ func Web(route *routing.Router, _ *config.Config) {
 	team := route.Middleware(web.MiddlewareFunc(workspace.RequireMember))
 	team.Get("/", giveaways.Index).Name("dashboard")
 	team.Get("/tasks", tasks.Index)
+	team.Get("/hasil", results.Index)
+	team.Get("/giveaways/{giveaway}/results", results.Edit)
+	team.Post("/giveaways/{giveaway}/results", results.Store)
 	team.Get("/tautan", inbox.Index)
 	team.Post("/tautan", inbox.Store)
 	team.Post("/tasks/{giveaway}", tasks.Update)

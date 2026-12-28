@@ -53,6 +53,24 @@ Open the original source to enter manually. **Tugas saya** shows a separate comp
 
 In **Akun saya**, use **Kecualikan jenis tugas** to omit selected task types for an individual account. If all active accounts for a platform exclude a task type, those tasks are hidden for that member. Clearing an exclusion restores the account's saved progress.
 
+## Pemeriksaan pemenang bersama
+
+Menu **Cek pemenang** (`/hasil`) adalah antrean bersama untuk semua anggota, bukan tugas masuk giveaway baru. Program muncul sekali jika minimal satu penyelesaian tersimpan dari siapa pun (akun sosial maupun riwayat lama tanpa akun), dan batas waktunya sudah tercapai atau statusnya **Ditutup / Pemenang diumumkan**. Program berstatus Dibuka atau Diarsipkan memerlukan tenggat yang sudah lewat; Draf, Segera dibuka, Dibatalkan, dan program dihapus tidak masuk. Riwayat akun yang diarsipkan atau dikecualikan tetap dihitung. Tidak perlu semua akun menyelesaikan program.
+
+Daftar diurutkan menurut batas waktu paling awal, memiliki pagination 24 program, dan tab dengan jumlah total lintas halaman. **Perlu dicek** mencakup Belum diperiksa dan Belum diumumkan. Setiap anggota dapat membuka unggahan asli, melihat peserta yang sudah selesai, dan menyimpan:
+
+- Status pemeriksaan: Belum diperiksa, Belum diumumkan, Pemenang dicatat, atau Hasil tidak tersedia.
+- Beberapa nama/akun pemenang beserta hadiah, satu per baris; hanya informasi publik, tanpa alamat/nomor telepon.
+- Tautan bukti pengumuman resmi, wajib jika pemenang dicatat.
+- Hasil tim: Belum diketahui, Ada anggota tim menang, atau Tim tidak menang (sudah diverifikasi). Hasil tim tidak ditebak otomatis dari daftar yang mungkin belum lengkap.
+- Catatan pemeriksaan, pemeriksa terakhir, dan waktu pemeriksaan. Hasil tidak tersedia memerlukan alasan dan dapat dibuka kembali.
+
+Catatan hasil dan tautan lama tetap digunakan, tidak disalin atau dihapus oleh migrasi. Menyimpan pemeriksaan tidak mengubah status program, tenggat, akun, atau penyelesaian peserta. Pengeditan bukti/daftar pemenang lewat editor katalog membuka kembali pemeriksaan; perubahan biasa yang tidak menyentuh hasil mempertahankan pemeriksaan. Konflik penyimpanan antaranggota ditolak, bukan menimpa perubahan orang lain. Tidak ada pengambilan hasil otomatis dari Instagram.
+
+Hasil juga dapat dicatat dari rincian katalog untuk program yang sudah berakhir meskipun belum ada penyelesaian tim; program tersebut tidak dimasukkan ke antrean bersama.
+
+Migrasi `000013_create_giveaway_results` hanya menambah tabel pemeriksaan. Jalankan migrasi biasa setelah backup sebelum mengaktifkan rilis; jangan gunakan seed/reset database. Semua giveaway, label, akun, pengecualian, dan progres yang ada dipertahankan.
+
 ## Operations
 
 Local development binds to loopback. For a hosted workspace, use HTTPS, set `APP_ENV=production` and the real `APP_URL`, protect the application key and database, and set a unique shared password at least 8 bytes long (16 or more recommended; never `password`). The app provides one shared-password sign-in form. Anyone with that password can select any name, so the name is for tracking and is not independent proof of identity. Use individual authentication or an additional access layer if stronger identity controls are needed. Every signed-in member can edit catalogue details; only the Jyo session can change existing program categories/task groups, soft-delete, or restore programs. Put SQLite on a persistent volume and back it up with a consistent snapshot rather than copying only the database file while writers are active. Do not add private contact details to giveaway records. Production releases use the CI-gated, Giveaway-only OVH receiver described in [operations](ops/README.md). The persistent SQLite database is backed up and restore-checked offsite before migration. Release retention keeps current plus two verified successful rollbacks.
