@@ -75,14 +75,33 @@ func TestResultQueueUsesAnyCompletedMemberAndKeepsArchivedHistory(t *testing.T) 
 	}
 	login(t, c)
 	res := c.Get("/hasil").AssertOK().AssertSee("Perlu dicek (2)").AssertSee("Program bersama").AssertSee("2 anggota pernah selesai").AssertSee("Satu akun cukup")
+	res.AssertSee("Akun yang pernah selesai").AssertSee("@ersa_utama").AssertSee("@ersa_kedua").AssertSee("Prema").AssertSee("riwayat lama tanpa akun tertentu")
 	if strings.Count(res.Body, fmt.Sprintf(`href="/giveaways/%d/results"`, id)) != 1 {
 		t.Fatal("giveaway duplicated in shared queue")
+	}
+	rows, _, _, err := actions.ResultTasks(c.Context(), "all", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		want := 3
+		if row.ID == one {
+			want = 1
+		}
+		if len(row.Participants) != want {
+			t.Fatalf("giveaway %d has %d participants, want %d", row.ID, len(row.Participants), want)
+		}
+		for _, participant := range row.Participants {
+			if participant.GiveawayID != row.ID || (row.ID == one && participant.Handle != "ersa_utama") {
+				t.Fatalf("wrong account on giveaway %d: %+v", row.ID, participant)
+			}
+		}
 	}
 	c.Get(fmt.Sprintf("/giveaways/%d/results", id)).AssertOK().AssertSee("Prema").AssertSee("@ersa_utama").AssertSee("@ersa_kedua").AssertSee("Belum diketahui")
 	// It is the same queue for a member who has never participated.
 	c.Post("/logout", nil)
 	loginAs(t, c, "devi", "Devi")
-	c.Get("/hasil").AssertOK().AssertSee("Program bersama").AssertSee("Perlu dicek (2)")
+	c.Get("/hasil").AssertOK().AssertSee("Program bersama").AssertSee("Perlu dicek (2)").AssertSee("@ersa_utama").AssertSee("@ersa_kedua")
 }
 
 func TestResultQueueEligibilityAndDeadlineBoundary(t *testing.T) {
@@ -318,6 +337,10 @@ func TestResultPaginationCountsFiltersAndClamping(t *testing.T) {
 	c.Get("/hasil?state=pending").AssertOK().AssertSee("Belum diperiksa (25)").AssertSeeInOrder("Pemeriksaan 24", "Pemeriksaan 01").AssertDontSee("Pemeriksaan 00").AssertSeeHTML(`page=2&amp;state=pending`)
 	c.Get("/hasil?state=pending&page=2").AssertOK().AssertSee("Pemeriksaan 00").AssertDontSee("Pemeriksaan 01")
 	c.Get("/hasil?state=pending&page=999999").AssertOK().AssertSee("Pemeriksaan 00")
+	rows, _, _, err := actions.ResultTasks(c.Context(), "pending", 2)
+	if err != nil || len(rows) != 1 || len(rows[0].Participants) != 1 || rows[0].Participants[0].Member != "prema" || rows[0].Participants[0].GiveawayID != rows[0].ID {
+		t.Fatalf("wrong participants on paginated results: %+v, %v", rows, err)
+	}
 	for i := 1; i <= models.PageSize+1; i++ {
 		f := actions.ResultInput{Revision: 1, State: "waiting", TeamOutcome: "unknown"}
 		if err := actions.SaveResult(c.Context(), int64(i), "jyo", f); err != nil {

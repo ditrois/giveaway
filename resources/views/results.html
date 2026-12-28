@@ -9,6 +9,8 @@
     {{range .Rows}}<article class="panel task"><div class="task-info">
       <span class="status">{{.StateName}}</span><h3><a href="/giveaways/{{.ID}}">{{.Title}}</a></h3>
       <p class="meta">{{.Organizer}} · {{.MemberCount}} anggota pernah selesai</p>
+      <p class="field-label">Akun yang pernah selesai</p>
+      <ul class="tags" aria-label="Akun yang pernah selesai">{{range .Participants}}<li><strong>{{.MemberName}}</strong> · {{if .Handle}}{{.PlatformName}} @{{.Handle}}{{else}}riwayat lama tanpa akun tertentu{{end}}</li>{{end}}</ul>
       <p class="meta">Batas waktu: {{.Deadline}}{{if .EndsAt}} · {{.TimeZone}}{{end}}</p>
       {{if eq .State "recorded"}}<p class="meta">{{.OutcomeName}}</p>{{end}}
       {{if or .WinnerDetails .ResultsURL}}<p class="hint">Sudah ada catatan hasil di katalog.</p>{{end}}

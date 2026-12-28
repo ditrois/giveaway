@@ -27,6 +27,7 @@ type ResultTask struct {
 	Title, Organizer, SourceURL, EndsAt, TimeZone, WinnerDetails, ResultsURL string
 	State, TeamOutcome                                                       string
 	MemberCount                                                              int
+	Participants                                                             []ResultParticipant `db:"-"`
 }
 
 func (t ResultTask) Deadline() string  { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
@@ -68,7 +69,28 @@ func ResultTasks(ctx context.Context, state string, page int) ([]ResultTask, int
 		UNION SELECT a.member FROM giveaway_account_tasks t JOIN social_accounts a ON a.id=t.account_id WHERE t.giveaway_id=g.id AND t.completed_at IS NOT NULL)) AS member_count
 		FROM giveaways g LEFT JOIN giveaway_results r ON r.giveaway_id=g.id WHERE `+resultEligible+where+`
 		ORDER BY g.deadline_unix IS NULL,g.deadline_unix,g.id LIMIT ? OFFSET ?`, args...)
+	if err == nil {
+		err = loadResultParticipants(ctx, rows)
+	}
 	return rows, total, counts, err
+}
+
+func loadResultParticipants(ctx context.Context, rows []ResultTask) error {
+	ids := make([]int64, 0, len(rows))
+	indexes := make(map[int64]int, len(rows))
+	for i, row := range rows {
+		ids = append(ids, row.ID)
+		indexes[row.ID] = i
+	}
+	participants, err := completedResultParticipants(ctx, ids)
+	if err != nil {
+		return err
+	}
+	for _, participant := range participants {
+		i := indexes[participant.GiveawayID]
+		rows[i].Participants = append(rows[i].Participants, participant)
+	}
+	return nil
 }
 
 func ResultEligible(ctx context.Context, id int64) (bool, error) {
@@ -85,6 +107,7 @@ func FindResult(ctx context.Context, id int64) (models.GiveawayResult, error) {
 }
 
 type ResultParticipant struct {
+	GiveawayID               int64
 	Member, Handle, Platform string
 	CompletedAt              int64
 }
@@ -97,11 +120,27 @@ func (p ResultParticipant) PlatformName() string {
 }
 
 func ResultParticipants(ctx context.Context, id int64) ([]ResultParticipant, error) {
+	return completedResultParticipants(ctx, []int64{id})
+}
+
+func completedResultParticipants(ctx context.Context, ids []int64) ([]ResultParticipant, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := make([]any, 0, len(ids)*2)
+	for range 2 {
+		for _, id := range ids {
+			args = append(args, id)
+		}
+	}
 	// Include archived accounts and old member-level completions: history must not disappear.
-	return db.Select[ResultParticipant](ctx, `SELECT a.member,a.handle,a.platform,t.completed_at FROM giveaway_account_tasks t
-		JOIN social_accounts a ON a.id=t.account_id WHERE t.giveaway_id=? AND t.completed_at IS NOT NULL
-		UNION ALL SELECT member,'' AS handle,'' AS platform,completed_at FROM giveaway_tasks WHERE giveaway_id=? AND completed_at IS NOT NULL
-		ORDER BY member,platform,handle`, id, id)
+	// Load all accounts for the visible page in one query, rather than querying per card.
+	return db.Select[ResultParticipant](ctx, `SELECT t.giveaway_id,a.member,a.handle,a.platform,t.completed_at FROM giveaway_account_tasks t
+		JOIN social_accounts a ON a.id=t.account_id WHERE t.giveaway_id IN (`+placeholders+`) AND t.completed_at IS NOT NULL
+		UNION ALL SELECT giveaway_id,member,'' AS handle,'' AS platform,completed_at FROM giveaway_tasks
+		WHERE giveaway_id IN (`+placeholders+`) AND completed_at IS NOT NULL
+		ORDER BY giveaway_id,member,platform,handle`, args...)
 }
 
 type ResultInput struct {
