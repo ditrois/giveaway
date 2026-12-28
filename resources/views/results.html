@@ -1,9 +1,9 @@
 {{template "app-head" "Cek pemenang"}}
 <body>{{template "app-header" .}}
 <main class="container reading" id="main">
-  <section class="hero"><div><p class="eyebrow">Tugas bersama tim</p><h1>Cek pemenang</h1><p>Kumpulkan hasil giveaway yang sudah berakhir dan pernah diselesaikan oleh minimal satu anggota tim. Satu program hanya muncul sekali, meskipun diikuti beberapa akun.</p></div></section>
+  <section class="hero"><div><p class="eyebrow">Tugas bersama tim</p><h1>Cek pemenang</h1><p>Kumpulkan hasil giveaway yang jadwal pengumumannya sudah tiba dan pernah diselesaikan oleh minimal satu anggota tim. Jika jadwal belum dicatat, mulai cek 24 jam setelah batas ikut serta. Satu program hanya muncul sekali, meskipun diikuti beberapa akun.</p></div></section>
   <nav class="task-tabs" aria-label="Status pemeriksaan pemenang">{{range .Tabs}}<a href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Name}} ({{.Count}})</a>{{end}}</nav>
-  <p class="hint">Urutan batas waktu paling awal. “Belum diumumkan” tetap di Perlu dicek; hasil tim tidak ditentukan otomatis.</p>
+  <p class="hint">Urutan jadwal cek paling awal. Aturan jadwal berlaku di semua tab. “Belum diumumkan” tetap di Perlu dicek setelah jadwal tiba; hasil tim tidak ditentukan otomatis.</p>
   <div class="results-heading"><h2>Daftar pemeriksaan</h2><p class="meta">{{.Pages.Total}} program</p></div>
   <div class="task-list">
     {{range .Rows}}<article class="panel task"><div class="task-info">
@@ -12,10 +12,11 @@
       <p class="field-label">Akun yang pernah selesai</p>
       <ul class="tags" aria-label="Akun yang pernah selesai">{{range .Participants}}<li><strong>{{.MemberName}}</strong> · {{if .Handle}}{{.PlatformName}} @{{.Handle}}{{else}}riwayat lama tanpa akun tertentu{{end}}</li>{{end}}</ul>
       <p class="meta">Batas waktu: {{.Deadline}}{{if .EndsAt}} · {{.TimeZone}}{{end}}</p>
+      <p class="meta">Mulai cek pemenang: {{.WinnerCheckDisplay}}{{if not .AnnouncedAt}} · perkiraan 24 jam setelah batas ikut serta, bukan jadwal resmi{{end}}</p>
       {{if eq .State "recorded"}}<p class="meta">{{.OutcomeName}}</p>{{end}}
       {{if or .WinnerDetails .ResultsURL}}<p class="hint">Sudah ada catatan hasil di katalog.</p>{{end}}
     </div><div class="task-actions"><a class="button primary" href="/giveaways/{{.ID}}/results">{{if eq .State "recorded"}}Lihat / ubah hasil{{else}}Periksa hasil{{end}}</a></div></article>
-    {{else}}<div class="panel empty"><h3>Tidak ada program pada filter ini</h3><p>Program masuk setelah berakhir dan ada minimal satu tugas selesai. Draf, program dibatalkan, dan program dihapus tidak disertakan.</p></div>{{end}}
+    {{else}}<div class="panel empty"><h3>Tidak ada program pada filter ini</h3><p>Program masuk setelah jadwal pengumuman tiba, atau 24 jam setelah batas ikut serta jika jadwal kosong, dan ada minimal satu tugas selesai. Tanpa kedua tanggal, program menunggu jadwal dicatat. Draf, program dibatalkan, dan program dihapus tidak disertakan.</p></div>{{end}}
   </div>
   {{template "pagination" .Pages}}
 </main>{{template "app-foot"}}

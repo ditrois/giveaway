@@ -32,7 +32,7 @@
     <fieldset class="panel"><legend>03 · Jadwal dan hasil</legend><div class="fields">
       <label>Waktu mulai<input type="datetime-local" name="starts_at" value="{{.Input.StartsAt}}"></label>
       <label>Batas waktu pendaftaran<input type="datetime-local" name="ends_at" aria-describedby="deadline-hint" value="{{.Input.EndsAt}}"><span class="hint" id="deadline-hint">Program berstatus Dibuka hanya muncul di daftar tugas jika ada batas waktu.</span></label>
-      <label>Pengumuman pemenang<input type="datetime-local" name="announced_at" value="{{.Input.AnnouncedAt}}"></label>
+      <label>Jadwal pengumuman pemenang<input type="datetime-local" name="announced_at" value="{{.Input.AnnouncedAt}}" aria-describedby="announcement-hint"><span class="hint" id="announcement-hint">Isi jadwal resmi jika diketahui. Cek pemenang menunggu jadwal ini; jika kosong, gunakan 24 jam setelah batas waktu ikut serta. Bukan tanggal pengumuman yang dipastikan penyelenggara.</span></label>
       <label>Zona waktu<input name="time_zone" maxlength="64" list="time-zones" value="{{.Input.TimeZone}}" aria-describedby="tz-hint"><span class="hint" id="tz-hint">Berlaku untuk semua tanggal di atas.</span></label>
       <datalist id="time-zones"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option><option value="UTC">UTC</option></datalist>
       <label class="wide">Tautan hasil<input type="url" name="results_url" maxlength="2048" value="{{.Input.ResultsURL}}"></label>

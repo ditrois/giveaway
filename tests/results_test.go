@@ -45,7 +45,7 @@ func resultForm(revision int, state string) url.Values {
 func TestResultQueueUsesAnyCompletedMemberAndKeepsArchivedHistory(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Add(-time.Hour).Unix()
+	past := resultNow.Add(-48 * time.Hour).Unix()
 	id := resultGiveaway(t, c, "Program bersama", "open", &past)
 	resultDone(t, c, id, "prema")
 	for _, handle := range []string{"ersa_utama", "ersa_kedua"} {
@@ -107,7 +107,7 @@ func TestResultQueueUsesAnyCompletedMemberAndKeepsArchivedHistory(t *testing.T) 
 func TestResultQueueEligibilityAndDeadlineBoundary(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past, future, boundary := resultNow.Unix()-1, resultNow.Unix()+1, resultNow.Unix()
+	past, future, boundary := resultNow.Unix()-86401, resultNow.Unix()-86399, resultNow.Unix()-86400
 	for _, spec := range []struct {
 		title, status  string
 		deadline       *int64
@@ -115,7 +115,7 @@ func TestResultQueueEligibilityAndDeadlineBoundary(t *testing.T) {
 	}{
 		{"Lewat", "open", &past, true, true}, {"Tepat tenggat", "open", &boundary, true, true},
 		{"Masih buka", "open", &future, true, false}, {"Tanpa tenggat", "open", nil, true, false},
-		{"Ditutup manual", "closed", nil, true, true}, {"Sudah diumumkan", "announced", nil, true, true},
+		{"Ditutup tanpa jadwal", "closed", nil, true, false}, {"Diumumkan tanpa jadwal", "announced", nil, true, false},
 		{"Arsip lampau", "archived", &past, true, true}, {"Arsip mendatang", "archived", &future, true, false},
 		{"Draf lampau", "draft", &past, true, false}, {"Dibatalkan", "cancelled", &past, true, false},
 		{"Segera dibuka", "upcoming", &past, true, false}, {"Belum ikut", "open", &past, false, false},
@@ -148,7 +148,7 @@ func TestResultQueueEligibilityAndDeadlineBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 	login(t, c)
-	c.Get("/hasil").AssertOK().AssertSee("Semua (5)").AssertDontSee("Penyelesaian dibatalkan").AssertDontSee("Program dihapus").AssertSeeInOrder("Lewat", "Tepat tenggat", "Ditutup manual")
+	c.Get("/hasil").AssertOK().AssertSee("Semua (3)").AssertDontSee("Penyelesaian dibatalkan").AssertDontSee("Program dihapus").AssertSeeInOrder("Lewat", "Arsip lampau", "Tepat tenggat")
 	c.Get("/giveaways/999/results").AssertNotFound()
 	c.Get(fmt.Sprintf("/giveaways/%d/results", deleted)).AssertNotFound()
 }
@@ -156,7 +156,7 @@ func TestResultQueueEligibilityAndDeadlineBoundary(t *testing.T) {
 func TestRecordResultPreservesProgramAndProgressAndTracksChecker(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Unix() - 1
+	past := resultNow.Unix() - 172800
 	id := resultGiveaway(t, c, "Hasil multi pemenang", "open", &past)
 	resultDone(t, c, id, "jyo")
 	before, err := actions.Find(c.Context(), id)
@@ -196,7 +196,7 @@ func TestRecordResultPreservesProgramAndProgressAndTracksChecker(t *testing.T) {
 func TestResultWaitingUnavailableAndReopenRemainEditable(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Unix() - 1
+	past := resultNow.Unix() - 172800
 	id := resultGiveaway(t, c, "Menunggu hasil", "open", &past)
 	resultDone(t, c, id, "ersa")
 	loginAs(t, c, "prema", "Prema")
@@ -222,7 +222,7 @@ func TestResultWaitingUnavailableAndReopenRemainEditable(t *testing.T) {
 func TestResultValidationAuthorizationAndEscaping(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Unix() - 1
+	past := resultNow.Unix() - 172800
 	id := resultGiveaway(t, c, "Validasi hasil", "closed", &past)
 	path := fmt.Sprintf("/giveaways/%d/results", id)
 	c.Get("/hasil").AssertRedirect("/login")
@@ -269,7 +269,7 @@ func TestResultValidationAuthorizationAndEscaping(t *testing.T) {
 func TestResultConflictRollbackAndCatalogueResultChanges(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Unix() - 1
+	past := resultNow.Unix() - 172800
 	id := resultGiveaway(t, c, "Konflik hasil", "open", &past)
 	resultDone(t, c, id, "devi")
 	login(t, c)
@@ -329,11 +329,21 @@ func TestResultPaginationCountsFiltersAndClamping(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
 	for i := 0; i < models.PageSize+1; i++ {
-		deadline := resultNow.Add(-time.Duration(i+1) * time.Hour).Unix()
+		deadline := resultNow.Add(-time.Duration(i+25) * time.Hour).Unix()
 		id := resultGiveaway(t, c, fmt.Sprintf("Pemeriksaan %02d", i), "open", &deadline)
 		resultDone(t, c, id, "prema")
 	}
+	// An ended programme awaiting its official announcement must not inflate
+	// counts or displace an eligible row from either page, even on the all tab.
+	past := resultNow.Add(-48 * time.Hour).Unix()
+	next, err := actions.Save(c.Context(), models.Giveaway{Title: "Pengumuman masih nanti", SourceURL: "https://example.test/future-announcement",
+		Platform: "instagram", Status: "open", TimeZone: "UTC", DeadlineUnix: &past, AnnouncedAt: "2030-01-03T00:00"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultDone(t, c, next, "ersa")
 	login(t, c)
+	c.Get("/hasil?state=all").AssertOK().AssertSee("Semua (25)").AssertDontSee("Pengumuman masih nanti")
 	c.Get("/hasil?state=pending").AssertOK().AssertSee("Belum diperiksa (25)").AssertSeeInOrder("Pemeriksaan 24", "Pemeriksaan 01").AssertDontSee("Pemeriksaan 00").AssertSeeHTML(`page=2&amp;state=pending`)
 	c.Get("/hasil?state=pending&page=2").AssertOK().AssertSee("Pemeriksaan 00").AssertDontSee("Pemeriksaan 01")
 	c.Get("/hasil?state=pending&page=999999").AssertOK().AssertSee("Pemeriksaan 00")
@@ -354,7 +364,7 @@ func TestResultPaginationCountsFiltersAndClamping(t *testing.T) {
 func TestResultMigrationPreservesLegacyCatalogueAndAccountSettings(t *testing.T) {
 	c := newWorkspace(t)
 	c.TravelTo(resultNow)
-	past := resultNow.Unix() - 1
+	past := resultNow.Unix() - 172800
 	id := resultGiveaway(t, c, "Data sebelum migrasi", "announced", &past)
 	resultDone(t, c, id, "jyo")
 	if err := actions.CreateSocialAccount(c.Context(), "jyo", "instagram", "akun_lama"); err != nil {

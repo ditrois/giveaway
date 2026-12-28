@@ -55,15 +55,16 @@ In **Akun saya**, use **Kecualikan jenis tugas** to omit selected task types for
 
 ## Pemeriksaan pemenang bersama
 
-Menu **Cek pemenang** (`/hasil`) adalah antrean bersama untuk semua anggota, bukan tugas masuk giveaway baru. Program muncul sekali jika minimal satu penyelesaian tersimpan dari siapa pun (akun sosial maupun riwayat lama tanpa akun), dan batas waktunya sudah tercapai atau statusnya **Ditutup / Pemenang diumumkan**. Program berstatus Dibuka atau Diarsipkan memerlukan tenggat yang sudah lewat; Draf, Segera dibuka, Dibatalkan, dan program dihapus tidak masuk. Riwayat akun yang diarsipkan atau dikecualikan tetap dihitung. Tidak perlu semua akun menyelesaikan program.
+Menu **Cek pemenang** (`/hasil`) adalah antrean bersama untuk semua anggota, bukan tugas masuk giveaway baru. Program muncul sekali jika minimal satu penyelesaian tersimpan dari siapa pun (akun sosial maupun riwayat lama tanpa akun), program sudah berakhir, dan **jadwal cek pemenang sudah tiba**. Jadwal resmi **Pengumuman pemenang** diutamakan, menggunakan zona waktu program. Jika kosong, antrean memakai **24 jam setelah batas ikut serta**; perkiraan ini bukan tanggal pengumuman resmi dan tidak ditulis ke kolom pengumuman. Jika kedua tanggal kosong atau tanggal lama tidak valid, program tidak masuk antrean sampai diperbaiki lewat katalog. Program berstatus Dibuka atau Diarsipkan memerlukan tenggat yang sudah lewat; Draf, Segera dibuka, Dibatalkan, dan program dihapus tidak masuk. Riwayat akun yang diarsipkan atau dikecualikan tetap dihitung. Tidak perlu semua akun menyelesaikan program.
 
-Daftar diurutkan menurut batas waktu paling awal, memiliki pagination 24 program, dan tab dengan jumlah total lintas halaman. **Perlu dicek** mencakup Belum diperiksa dan Belum diumumkan. Setiap anggota dapat membuka unggahan asli, melihat peserta yang sudah selesai, dan menyimpan:
+Daftar diurutkan menurut jadwal cek paling awal, memiliki pagination 24 program, dan tab dengan jumlah total lintas halaman. Aturan jadwal berlaku pada semua tab dan hitungannya. **Perlu dicek** mencakup Belum diperiksa dan Belum diumumkan yang sudah waktunya diperiksa. Kartu menampilkan jadwal cek dan membedakan fallback dari jadwal resmi. Setiap anggota dapat membuka unggahan asli, melihat peserta yang sudah selesai, dan menyimpan:
 
 - Status pemeriksaan: Belum diperiksa, Belum diumumkan, Pemenang dicatat, atau Hasil tidak tersedia.
 - Beberapa nama/akun pemenang beserta hadiah, satu per baris; hanya informasi publik, tanpa alamat/nomor telepon.
 - Tautan bukti pengumuman resmi, wajib jika pemenang dicatat.
 - Hasil tim: Belum diketahui, Ada anggota tim menang, atau Tim tidak menang (sudah diverifikasi). Hasil tim tidak ditebak otomatis dari daftar yang mungkin belum lengkap.
 - Catatan pemeriksaan, pemeriksa terakhir, dan waktu pemeriksaan. Hasil tidak tersedia memerlukan alasan dan dapat dibuka kembali.
+- Jadwal pengumuman pemenang, langsung dari formulir pemeriksaan atau editor program. Tanggal mendatang menunda kemunculan di antrean sampai waktunya tiba; mengosongkannya mengaktifkan fallback. Formulir lama yang belum memiliki kolom ini tidak menghapus jadwal yang tersimpan. Tanggal tidak boleh mendahului batas ikut serta.
 
 Catatan hasil dan tautan lama tetap digunakan, tidak disalin atau dihapus oleh migrasi. Menyimpan pemeriksaan tidak mengubah status program, tenggat, akun, atau penyelesaian peserta. Pengeditan bukti/daftar pemenang lewat editor katalog membuka kembali pemeriksaan; perubahan biasa yang tidak menyentuh hasil mempertahankan pemeriksaan. Konflik penyimpanan antaranggota ditolak, bukan menimpa perubahan orang lain. Tidak ada pengambilan hasil otomatis dari Instagram.
 
@@ -71,7 +72,7 @@ Setiap kartu antrean langsung menampilkan nama anggota, platform, dan akun yang 
 
 Hasil juga dapat dicatat dari rincian katalog untuk program yang sudah berakhir meskipun belum ada penyelesaian tim; program tersebut tidak dimasukkan ke antrean bersama.
 
-Migrasi `000013_create_giveaway_results` hanya menambah tabel pemeriksaan. Jalankan migrasi biasa setelah backup sebelum mengaktifkan rilis; jangan gunakan seed/reset database. Semua giveaway, label, akun, pengecualian, dan progres yang ada dipertahankan.
+Migrasi `000013_create_giveaway_results` hanya menambah tabel pemeriksaan. Migrasi `000014_add_announcement_schedule` menambah `announced_unix` nullable dan mengisinya hanya dari jadwal lama yang valid beserta zona waktunya. Tidak mengubah teks tanggal, hasil, revisi, label, akun, pengecualian, atau progres. Tanggal lama yang rusak tetap disimpan apa adanya tanpa ditebak. Jalankan migrasi biasa setelah backup sebelum mengaktifkan rilis; jangan gunakan seed/reset database.
 
 ## Operations
 

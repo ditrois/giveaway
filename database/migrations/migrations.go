@@ -22,6 +22,7 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000011_create_link_inbox", Run: linkInbox},
 	{Name: "0001_01_01_000012_add_task_metrics", Run: taskMetrics},
 	{Name: "0001_01_01_000013_create_giveaway_results", Run: giveawayResults},
+	{Name: "0001_01_01_000014_add_announcement_schedule", Run: announcementSchedule},
 }
 
 func giveawayResults(ctx context.Context) error {
