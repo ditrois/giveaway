@@ -327,6 +327,12 @@ func Save(ctx context.Context, g models.Giveaway, labelIDs []int64) (int64, erro
 				return err
 			}
 		} else {
+			// A direct catalogue edit of the evidence/winners needs a fresh review.
+			// Keep the notes and previous checker, and never carry forward a verified loss/win.
+			if _, err := db.Exec(ctx, `UPDATE giveaway_results SET state='pending',team_outcome='unknown'
+				WHERE giveaway_id=? AND EXISTS(SELECT 1 FROM giveaways WHERE id=? AND (results_url<>? OR winner_details<>?))`, id, id, g.ResultsURL, g.WinnerDetails); err != nil {
+				return err
+			}
 			result, err := db.Exec(ctx, `UPDATE giveaways SET title=?,organizer=?,source_url=?,platform=?,status=?,category_id=?,summary=?,prizes=?,prize_value=?,winner_count=?,estimated_prize_idr=?,required_follow_count=?,
 				eligibility=?,region=?,entry_steps=?,task_effort=?,starts_at=?,ends_at=?,announced_at=?,time_zone=?,starts_unix=?,deadline_unix=?,rules_url=?,results_url=?,winner_details=?,notes=?,updated_at=?,
 				revision=revision+1 WHERE id=? AND revision=? AND deleted_at IS NULL`, append(args, id, g.Revision)...)

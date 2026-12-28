@@ -136,7 +136,16 @@ func TestTaskMetricMigrationPreservesExistingRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := migrations.All[len(migrations.All)-1].Run(c.Context()); err != nil {
+	var metricMigration db.Migration
+	for _, migration := range migrations.All {
+		if migration.Name == "0001_01_01_000012_add_task_metrics" {
+			metricMigration = migration
+		}
+	}
+	if metricMigration.Run == nil {
+		t.Fatal("task metric migration not registered")
+	}
+	if err := metricMigration.Run(c.Context()); err != nil {
 		t.Fatal(err)
 	}
 	after, err := actions.Find(c.Context(), 1)

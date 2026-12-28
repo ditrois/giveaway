@@ -21,6 +21,19 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000010_add_giveaway_soft_deletes", Run: giveawaySoftDeletes},
 	{Name: "0001_01_01_000011_create_link_inbox", Run: linkInbox},
 	{Name: "0001_01_01_000012_add_task_metrics", Run: taskMetrics},
+	{Name: "0001_01_01_000013_create_giveaway_results", Run: giveawayResults},
+}
+
+func giveawayResults(ctx context.Context) error {
+	_, err := db.Exec(ctx, `CREATE TABLE giveaway_results (
+		giveaway_id INTEGER PRIMARY KEY REFERENCES giveaways(id) ON DELETE CASCADE,
+		state TEXT NOT NULL CHECK(state IN ('pending','waiting','recorded','unavailable')),
+		team_outcome TEXT NOT NULL CHECK(team_outcome IN ('unknown','won','not_won')),
+		notes TEXT NOT NULL,
+		checked_by TEXT NOT NULL CHECK(checked_by IN ('jyo','devi','prema','ersa')),
+		checked_at INTEGER NOT NULL
+	)`)
+	return err
 }
 
 func taskMetrics(ctx context.Context) error {
