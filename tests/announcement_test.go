@@ -137,7 +137,7 @@ func TestEditAnnouncementOnResultFormPreservesOtherDataAndSupportsOldForms(t *te
 	f.Set("revision", "2")
 	c.Post(path, f).AssertRedirect(path + "?saved=1").AssertSeeHTML(`value="2030-01-03T08:00"`)
 	c.TravelTo(resultNow.Add(24 * time.Hour))
-	loginAs(t, c, "devi", "Devi") // The previous session expired during time travel.
+	// The one-year login remains valid when the announcement becomes due.
 	c.Get("/hasil").AssertOK().AssertSee("Jadwal dapat diperbarui").AssertSee("3 Januari 2030 · 08:00")
 	c.TravelTo(resultNow)
 	f.Set("revision", "3")

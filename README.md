@@ -18,6 +18,8 @@ go run . serve
 
 Open [http://127.0.0.1:8517](http://127.0.0.1:8517), choose **Jyo**, **Devi**, **Prema**, or **Ersa**, and enter the value of `GIVEAWAY_SHARED_PASSWORD`. The example uses `password` for loopback development only. For existing setups, add the variable to `.env`, run `go run . migrate`, then restart and sign in again. Existing giveaway records are preserved. The old email-based login is retired.
 
+Sign-in persists in the same browser for **365 days of inactivity** and survives closing the browser and normal app restarts. Each visit renews both the cookie and database session for another 365 days. This application policy overrides older `SESSION_LIFETIME` and `SESSION_EXPIRE_ON_CLOSE` settings. Signing out invalidates the server session immediately. Clearing cookies, private browsing, or changing the application encryption key can still require another sign-in. Existing sessions receive the longer cookie on their next visit if they have not already expired; expired sessions need one new sign-in. HTTPS-only production cookies, HttpOnly, SameSite protection and login throttling remain enabled.
+
 To add the four Instagram links supplied when the project was created, run:
 
 ```sh

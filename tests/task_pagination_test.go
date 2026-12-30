@@ -58,7 +58,7 @@ func TestTaskPaginationAndInlineCompletion(t *testing.T) {
 	post(accounts[1].ID, "pending")
 	c.Get("/tasks" + query).AssertOK().AssertSee("25–25 dari 25").AssertSee("1 dari 2 akun selesai")
 	c.TravelTo(now.Add(26 * time.Hour))
-	login(t, c)
+	// Keep the member signed in while verifying the expired task is rejected.
 	c.WithHeader("X-Task-Results", "1").Post(fmt.Sprintf("/tasks/%d%s", last, query),
 		url.Values{"account_id": {strconv.FormatInt(accounts[1].ID, 10)}, "state": {"done"}}).
 		AssertStatus(409).AssertSeeHTML(`id="task-results"`).AssertDontSee("Paginated task 25")

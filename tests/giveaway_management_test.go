@@ -104,7 +104,7 @@ func TestJyoMoveDeleteAndRestorePreserveProgramAndCompletionHistory(t *testing.T
 	c.Get("/giveaways/trash").AssertOK().AssertSee("Preserved program").AssertSee("1 Januari 2030 · 00:00 UTC")
 	// Expiry while in trash must never be extended by restoration.
 	c.TravelTo(time.Date(2030, 3, 1, 0, 0, 0, 0, time.UTC))
-	login(t, c)
+	// Giveaway expiry does not expire the member's one-year login.
 	c.Post("/giveaways/1/restore", url.Values{"revision": {"4"}}).AssertRedirect("/giveaways/trash").AssertDontSee("Preserved program")
 	c.Get("/tasks?effort=all").AssertOK().AssertDontSee("Preserved program")
 	c.Get("/?status=open").AssertOK().AssertSee("Preserved program")

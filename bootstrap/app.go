@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"time"
+
 	"github.com/ditrois/giveaway/database/migrations"
 	"github.com/ditrois/giveaway/database/seeders"
 	"github.com/ditrois/giveaway/resources"
@@ -25,6 +27,10 @@ func Options() laravel.Options {
 		Services:   laravel.BuildServices(workspace.NewAccess),
 		Configure: func(cfg *config.Config, _ *config.Env) {
 			cfg.Database.Init = []string{"PRAGMA busy_timeout=5000", "PRAGMA journal_mode=WAL", "PRAGMA foreign_keys=ON"}
+			// Keep the database expiry and persistent browser cookie in sync, even
+			// when an older environment still specifies the former two-hour limit.
+			cfg.Session.Lifetime = 365 * 24 * time.Hour
+			cfg.Session.ExpireOnClose = false
 			if cfg.App.Env == config.Production {
 				cfg.App.Debug = false
 				cfg.Session.Secure = config.SecureAlways
