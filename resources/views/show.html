@@ -5,6 +5,7 @@
   {{$g := .Giveaway}}
   <div class="hero detail-hero"><div><div class="card-top"><span class="status {{$g.Status}}">{{$g.StatusName}}</span><span class="meta">{{$g.PlatformName}}</span></div><h1>{{$g.Title}}</h1><p>{{if $g.Organizer}}{{$g.Organizer}}{{else}}Penyelenggara belum dicatat{{end}}</p></div><a class="button primary" href="/giveaways/{{$g.ID}}/edit">Ubah program</a></div>
   {{if and .PastDeadline (eq $g.Status "open")}}<p class="alert" role="status">Batas waktu sudah lewat. Periksa kembali statusnya di sumber asli.</p>{{end}}
+  {{if $g.DeadlineNotice}}<p class="alert" role="status">{{$g.DeadlineNotice}} Tanggal pengumuman resmi tetap dipertahankan; tenggat sementara hanya mengatur daftar tugas.</p>{{end}}
   {{if or $g.Category $g.Labels}}<ul class="tags detail-tags">{{if $g.Category}}<li class="category">{{$g.Category}}</li>{{end}}{{range $g.Labels}}<li>{{.Name}}</li>{{end}}</ul>{{end}}
   {{if .CanManage}}<p><a class="button danger" href="/giveaways/{{$g.ID}}/delete">Hapus program</a></p>{{end}}
   <div class="detail-grid">

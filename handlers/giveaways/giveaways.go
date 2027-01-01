@@ -94,7 +94,8 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.View("show", ShowPage{Result: result, CanRecordResult: eligible, CanManage: workspace.Current(r).CanManageGiveaways(), Giveaway: g, PastDeadline: g.DeadlineUnix != nil && *g.DeadlineUnix < date.Now(r).Unix()})
+	deadline := g.TaskDeadlineUnix()
+	return web.View("show", ShowPage{Result: result, CanRecordResult: eligible, CanManage: workspace.Current(r).CanManageGiveaways(), Giveaway: g, PastDeadline: deadline != nil && *deadline <= date.Now(r).Unix()})
 }
 
 func Create(r *web.Request) *web.Response {

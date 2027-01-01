@@ -260,10 +260,10 @@ func List(ctx context.Context, f Filters) ([]models.Giveaway, int, error) {
 	}
 	now := date.Now(ctx).Unix()
 	args = append(args, now, now, PageSize, (models.ClampPage(f.Page, total)-1)*PageSize)
-	rows, err := db.Select[models.Giveaway](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.status,g.ends_at,g.time_zone,g.prizes,
+	rows, err := db.Select[models.Giveaway](ctx, `SELECT g.id,g.title,g.organizer,g.source_url,g.platform,g.status,g.ends_at,g.time_zone,g.prizes,g.created_at,g.deadline_unix,g.announced_at,g.announced_unix,
 		coalesce(c.name,'') AS category FROM giveaways g LEFT JOIN categories c ON c.id = g.category_id WHERE `+predicate+
-		` ORDER BY CASE WHEN g.status IN ('open','upcoming') AND g.deadline_unix >= ? THEN 0 ELSE 1 END,
-		CASE WHEN g.status IN ('open','upcoming') AND g.deadline_unix >= ? THEN g.deadline_unix END ASC, g.updated_at DESC, g.id DESC LIMIT ? OFFSET ?`, args...)
+		` ORDER BY CASE WHEN g.status IN ('open','upcoming') AND (`+taskDeadlineSQL+`) >= ? THEN 0 ELSE 1 END,
+		CASE WHEN g.status IN ('open','upcoming') AND (`+taskDeadlineSQL+`) >= ? THEN (`+taskDeadlineSQL+`) END ASC, g.updated_at DESC, g.id DESC LIMIT ? OFFSET ?`, args...)
 	if err != nil {
 		return nil, 0, err
 	}

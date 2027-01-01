@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/ditrois/giveaway/models"
 	"go.laravel.com/date"
@@ -14,7 +15,7 @@ import (
 
 var ErrInactiveGiveaway = errors.New("Program ini sudah tidak ada di daftar tugas aktif Anda atau pilihan akunnya telah berubah. Muat ulang daftar tugas.")
 
-const activeWindow = `g.deleted_at IS NULL AND g.status='open' AND g.deadline_unix>? AND (g.starts_at='' OR g.starts_unix<=?)`
+const activeWindow = `g.deleted_at IS NULL AND g.status='open' AND (` + taskDeadlineSQL + `)>? AND (g.starts_at='' OR g.starts_unix<=?)`
 const matchingAccount = `a.member=? AND a.platform=g.platform AND a.archived_at IS NULL`
 const accountEligible = `NOT EXISTS (SELECT 1 FROM account_task_exclusions e WHERE e.account_id=a.id AND e.task_effort=g.task_effort)`
 const noMatchingAccounts = `NOT EXISTS (SELECT 1 FROM social_accounts a WHERE ` + matchingAccount + `)`
@@ -27,6 +28,9 @@ type Task struct {
 	PrizeValue                                                                               string
 	WinnerCount, EstimatedPrizeIDR, RequiredFollowCount                                      *int64
 	TaskEffort                                                                               string
+	CreatedAt                                                                                time.Time
+	AnnouncedAt                                                                              string
+	DeadlineUnix, AnnouncedUnix                                                              *int64
 	CompletedAt                                                                              *int64
 	Accounts                                                                                 []AccountTask `db:"-"`
 }
@@ -37,7 +41,12 @@ type AccountTask struct {
 	CompletedAt *int64
 }
 
-func (t Task) Deadline() string { return (models.Giveaway{EndsAt: t.EndsAt}).Deadline() }
+func (t Task) deadlineModel() models.Giveaway {
+	return models.Giveaway{EndsAt: t.EndsAt, DeadlineUnix: t.DeadlineUnix, CreatedAt: t.CreatedAt,
+		AnnouncedAt: t.AnnouncedAt, AnnouncedUnix: t.AnnouncedUnix, TimeZone: t.TimeZone}
+}
+func (t Task) Deadline() string       { return t.deadlineModel().Deadline() }
+func (t Task) DeadlineNotice() string { return t.deadlineModel().DeadlineNotice() }
 func (t Task) RegionKey() string {
 	return models.TaskRegion(t.Region, t.Title, t.Eligibility, t.EntrySteps)
 }
@@ -105,13 +114,13 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,g.prize_value,g.winner_count,g.estimated_prize_idr,g.required_follow_count,t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,g.prize_value,g.winner_count,g.estimated_prize_idr,g.required_follow_count,g.created_at,g.deadline_unix,g.announced_at,g.announced_unix,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`
 		LEFT JOIN giveaway_account_tasks act ON act.giveaway_id=g.id AND act.account_id=a.id
 		WHERE `+activeWindow+` AND (a.id IS NOT NULL OR `+noMatchingAccounts+`)
-		ORDER BY g.deadline_unix, g.id, a.handle_key, a.id`, member, member, now, now, member)
+		ORDER BY (`+taskDeadlineSQL+`), g.id, a.handle_key, a.id`, member, member, now, now, member)
 	if err != nil {
 		return nil, err
 	}

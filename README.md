@@ -39,7 +39,9 @@ Use **Kotak tautan** to collect source links for later review. It accepts links 
 
 ## Personal checklists
 
-Sign-in opens **My tasks**. Every member gets the same list of **Open** giveaways that have started (or have no start date) and have a known deadline that is still in the future. The list is sorted by deadline. Drafts, Upcoming giveaways, and giveaways without a deadline stay in the catalogue. Expired tasks drop off automatically, and their saved completion state is retained.
+Sign-in opens **My tasks**. Every member gets **Open** giveaways that have started (or have no start date) and whose task cutoff is still in the future, subject to their account exclusions. Official deadlines always take priority. If the official deadline is blank, the temporary task cutoff is the earlier of **72 hours after the original creation timestamp** or **24 hours before a valid official announcement**. Edits and reloads never restart the clock. Temporary cutoffs are labelled in the catalogue, details and tasks; the official date fields remain blank, and they do not invent a winner-announcement schedule or prove the giveaway has ended. Drafts and Upcoming giveaways remain outside tasks. Expired tasks drop off automatically, retaining all completion history.
+
+Migration `000015_activate_new_discovery` activates only missing-deadline drafts from the owner's verified import IDs 669–768. It does not change known-date drafts, older imports, closed/archived/deleted records, official dates, rules, labels, account settings or completion history. Older drafts require separate review; temporary cutoffs already in the past are not extended just to make a task visible.
 
 Set **Jenis tugas** in the giveaway editor to filter by the most involved required step: basic social interactions, filling out a form, posting a Story, or making a video. Tasks are sorted by deadline even when all types are shown. Pending and completed tasks have independent pages; filters and total counts apply across all pages.
 
