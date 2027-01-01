@@ -41,6 +41,7 @@ type Giveaway struct {
 	ResultsURL          string
 	WinnerDetails       string
 	Notes               string
+	CreatedAt           time.Time
 	UpdatedAt           time.Time
 	DeletedAt           *int64
 	Labels              []Taxon `db:"-"`
@@ -102,6 +103,17 @@ func (g Giveaway) PlatformName() string {
 
 func (g Giveaway) Deadline() string {
 	if g.EndsAt == "" {
+		if n := g.TaskDeadlineUnix(); n != nil {
+			loc, err := time.LoadLocation(g.TimeZone)
+			if err != nil {
+				return "Zona waktu perlu diperbaiki"
+			}
+			label := displayDate(time.Unix(*n, 0).In(loc).Format("2006-01-02T15:04"))
+			if g.TemporaryDeadline() {
+				label += " · sementara"
+			}
+			return label
+		}
 		return "Batas waktu belum dicatat"
 	}
 	return displayDate(g.EndsAt)

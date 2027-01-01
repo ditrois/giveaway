@@ -62,8 +62,8 @@ func TestPersonalTasksOnlyShowOpenGiveawaysWithinTime(t *testing.T) {
 			soon = id
 		}
 	}
-	res := c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Available soonest", "Available later today").AssertSee("17:00").AssertSee("Buka sumber").AssertSee("Cara ikut")
-	for _, title := range []string{"Not started yet", "At cutoff", "Already expired", "Missing deadline", "Unverified draft", "Upcoming entry", "Closed entry", "Archived entry"} {
+	res := c.Get("/tasks?effort=all").AssertOK().AssertSeeInOrder("Available soonest", "Available later today", "Missing deadline").AssertSee("17:00").AssertSee("Buka sumber").AssertSee("Cara ikut").AssertSee("sementara")
+	for _, title := range []string{"Not started yet", "At cutoff", "Already expired", "Unverified draft", "Upcoming entry", "Closed entry", "Archived entry"} {
 		res.AssertDontSee(title)
 	}
 	soonPath := fmt.Sprintf("/tasks/%d?effort=all", soon)
