@@ -60,3 +60,36 @@ func TestTaskDeadlineUsesCreationAndCapsBeforeAnnouncement(t *testing.T) {
 		t.Fatal("temporary task cutoff invented a winner schedule")
 	}
 }
+
+func TestExplicitRefreshKeepsOriginalCreationAndAnnouncementCap(t *testing.T) {
+	base := time.Date(2027, 1, 1, 15, 17, 59, 0, time.UTC)
+	n := base.Unix()
+	g := Giveaway{CreatedAt: base.Add(-8 * 24 * time.Hour), TimeZone: "Asia/Jakarta", TemporaryDeadlineBaseUnix: &n}
+	if *g.TaskDeadlineUnix() != base.Add(72*time.Hour).Unix() || !strings.Contains(g.Deadline(), "4 Januari 2027 · 22:17 · sementara") {
+		t.Fatal("refresh not used", g.Deadline())
+	}
+	if !strings.Contains(g.DeadlineNotice(), "1 Januari 2027 · 22:17") || !strings.Contains(g.DeadlineNotice(), "Tanggal penambahan asli tetap utuh") {
+		t.Fatal("refresh not explained", g.DeadlineNotice())
+	}
+	for _, hours := range []time.Duration{48, 80, 120, -24} {
+		ann := base.Add(hours * time.Hour).Unix()
+		g.AnnouncedAt, g.AnnouncedUnix = "recorded", &ann
+		want := min(n+72*60*60, ann-24*60*60)
+		if *g.TaskDeadlineUnix() != want {
+			t.Fatal("announcement cap ignored", hours)
+		}
+		g.UpdatedAt = base.Add(1000 * time.Hour)
+		if *g.TaskDeadlineUnix() != want {
+			t.Fatal("ordinary edit reset refresh")
+		}
+	}
+	g.AnnouncedAt, g.AnnouncedUnix = "", nil
+	if g.WinnerCheckUnix() != nil {
+		t.Fatal("refresh invented official ending or announcement")
+	}
+	official := base.Add(200 * time.Hour).Unix()
+	g.DeadlineUnix = &official
+	if *g.TaskDeadlineUnix() != official || g.TemporaryDeadline() || g.DeadlineNotice() != "" {
+		t.Fatal("refresh overrode official deadline")
+	}
+}

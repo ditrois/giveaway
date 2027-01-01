@@ -45,6 +45,8 @@ type Giveaway struct {
 	UpdatedAt           time.Time
 	DeletedAt           *int64
 	Labels              []Taxon `db:"-"`
+
+	TemporaryDeadlineBaseUnix *int64
 }
 
 func (g Giveaway) DeletedDisplay() string {

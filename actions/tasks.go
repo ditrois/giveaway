@@ -31,6 +31,7 @@ type Task struct {
 	CreatedAt                                                                                time.Time
 	AnnouncedAt                                                                              string
 	DeadlineUnix, AnnouncedUnix                                                              *int64
+	TemporaryDeadlineBaseUnix                                                                *int64
 	CompletedAt                                                                              *int64
 	Accounts                                                                                 []AccountTask `db:"-"`
 }
@@ -43,7 +44,8 @@ type AccountTask struct {
 
 func (t Task) deadlineModel() models.Giveaway {
 	return models.Giveaway{EndsAt: t.EndsAt, DeadlineUnix: t.DeadlineUnix, CreatedAt: t.CreatedAt,
-		AnnouncedAt: t.AnnouncedAt, AnnouncedUnix: t.AnnouncedUnix, TimeZone: t.TimeZone}
+		AnnouncedAt: t.AnnouncedAt, AnnouncedUnix: t.AnnouncedUnix, TimeZone: t.TimeZone,
+		TemporaryDeadlineBaseUnix: t.TemporaryDeadlineBaseUnix}
 }
 func (t Task) Deadline() string       { return t.deadlineModel().Deadline() }
 func (t Task) DeadlineNotice() string { return t.deadlineModel().DeadlineNotice() }
@@ -114,7 +116,7 @@ func ActiveTasks(ctx context.Context, member string) ([]Task, error) {
 		Handle             string
 		AccountCompletedAt *int64
 	}
-	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,g.prize_value,g.winner_count,g.estimated_prize_idr,g.required_follow_count,g.created_at,g.deadline_unix,g.announced_at,g.announced_unix,t.completed_at,
+	rows, err := db.Select[row](ctx, `SELECT g.id,g.revision,g.category_id,g.title,g.organizer,g.source_url,g.platform,g.ends_at,g.time_zone,g.entry_steps,g.task_effort,g.region,g.eligibility,g.prize_value,g.winner_count,g.estimated_prize_idr,g.required_follow_count,g.created_at,g.deadline_unix,g.announced_at,g.announced_unix,g.temporary_deadline_base_unix,t.completed_at,
 		a.id AS account_id, coalesce(a.handle,'') AS handle, act.completed_at AS account_completed_at
 		FROM giveaways g LEFT JOIN giveaway_tasks t ON t.giveaway_id=g.id AND t.member=?
 		LEFT JOIN social_accounts a ON `+matchingAccount+` AND `+accountEligible+`

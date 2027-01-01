@@ -24,6 +24,7 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000013_create_giveaway_results", Run: giveawayResults},
 	{Name: "0001_01_01_000014_add_announcement_schedule", Run: announcementSchedule},
 	{Name: "0001_01_01_000015_activate_new_discovery", Run: activateNewDiscovery},
+	{Name: "0001_01_01_000016_refresh_five_temporary_windows", Run: refreshFiveTemporaryWindows},
 }
 
 func giveawayResults(ctx context.Context) error {

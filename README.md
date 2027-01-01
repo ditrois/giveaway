@@ -93,6 +93,8 @@ CGO_ENABLED=0 go build -trimpath -o bin/giveaway .
 
 ### Pengelolaan program oleh Jyo
 
+Pembaruan tenggat sementara atas permintaan pemilik dicatat terpisah dalam `temporary_deadline_base_unix`. Migrasi16 hanya memperbarui Club94, Pakumis90, PANOVA75, TECNO66 dan Cathy/Vention11, dengan pasangan ID+sumber kanonis yang tepat, berstatus Dibuka, tanpa tanggal resmi, tidak dihapus. Dasar waktu tetap 1 Januari2027 15:17:59 UTC (saat permintaan), bukan waktu deploy. Tenggat tetap `min(dasar+72jam, pengumuman-24jam)`, dan tanggal resmi selalu diutamakan. Edit/restart tidak mereset pembaruan; tanggal penambahan, bukti, hasil, akun, pengecualian dan progres anggota tetap utuh. Peringatan tanggal sementara menampilkan waktu pembaruan. Ini jadwal kerja internal, bukan konfirmasi bahwa penyelenggara masih menerima entri.
+
 Di kartu tugas, **Kelola program** memungkinkan sesi Jyo mengubah jenis tugas dan kategori hadiah tanpa mengubah aturan, label, tenggat, atau progres anggota. **Hapus program** meminta konfirmasi, lalu menyembunyikan program dari katalog dan tugas semua anggota tanpa menghapus data. Sesi Jyo dapat memulihkannya di `/giveaways/trash`; program kedaluwarsa tetap tidak muncul sebagai tugas aktif. Riwayat penyelesaian dan pengecualian akun tetap tersimpan.
 
 Endpoint pengelolaan dan perubahan klasifikasi melalui editor dilindungi di server untuk sesi `jyo`. Kata sandi bersama tetap memungkinkan pemegangnya memilih nama Jyo; ini pembatasan berdasarkan sesi nama, bukan verifikasi identitas individual. Migrasi menambahkan `deleted_at` nullable dan tidak menghapus atau menyemai ulang data.
